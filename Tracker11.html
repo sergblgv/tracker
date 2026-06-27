@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AI Check-in v2.3</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0F0F0F;color:#E8E8E8;font-family:-apple-system,BlinkMacSystemFont,sans-serif;min-height:100vh}
+.app{max-width:420px;margin:0 auto;padding:24px 20px 60px}
+.eyebrow{font-size:11px;color:#444;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px}
+h1{font-size:24px;font-weight:700;letter-spacing:-0.5px;margin-bottom:20px}
+.card{background:#1A1A1A;border:1px solid #2A2A2A;border-radius:12px;padding:16px;margin-bottom:14px}
+.card-green{background:#0D1F0D;border:1px solid #1A3D1A;border-radius:12px;padding:16px;margin-bottom:14px}
+.card-amber{background:#1A150A;border:1px solid #3D2E0A;border-radius:12px;padding:16px;margin-bottom:14px}
+.btn{width:100%;padding:15px;border-radius:12px;border:none;font-size:15px;font-weight:700;cursor:pointer;display:block;margin-bottom:10px;text-align:center}
+.btn-blue{background:#3B82F6;color:#fff}
+.btn-ghost{background:transparent;border:1px solid #2A2A2A;color:#888}
+.btn-dim{background:#1A1A1A;color:#444;cursor:default}
+.btn-amber{background:#F59E0B;color:#0F0F0F}
+.btn-sm{padding:8px 14px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer}
+.btn-back{background:none;border:none;color:#555;font-size:22px;cursor:pointer;padding:0 12px 0 0}
+.row-header{display:flex;align-items:center;margin-bottom:28px}
+.screen-title{font-size:16px;font-weight:700}
+.section-label{font-size:11px;color:#444;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.stats{display:flex;gap:10px;margin-bottom:20px}
+.stat-box{flex:1;background:#1A1A1A;border-radius:10px;padding:12px 8px;text-align:center}
+.stat-num{font-size:22px;font-weight:700}
+.stat-lbl{font-size:10px;color:#444;margin-top:2px}
+.metric-row{margin-bottom:22px}
+.metric-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.metric-name{font-size:13px;font-weight:600}
+.metric-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.metric-hints{display:flex;justify-content:space-between;margin-top:4px}
+.hint{font-size:10px;color:#444;max-width:48%}
+.hint-r{text-align:right}
+.hint-c{font-size:10px;color:#444}
+input[type=range]{width:100%;height:6px;border-radius:3px;-webkit-appearance:none;appearance:none;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#E8E8E8;box-shadow:0 0 0 2px #0F0F0F,0 2px 6px rgba(0,0,0,0.5);cursor:pointer}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tag{padding:7px 12px;border-radius:20px;border:1px solid #2A2A2A;background:transparent;color:#888;font-size:12px;cursor:pointer}
+.tag-active{border-color:#3B82F6;background:rgba(59,130,246,0.12);color:#3B82F6}
+.qs-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.qs-item{text-align:center}
+.qs-val{font-size:18px;font-weight:700}
+.qs-lbl{font-size:10px;color:#555}
+.prog-btn{width:100%;padding:14px 16px;border-radius:10px;border:none;position:relative;overflow:hidden;text-align:left;margin-bottom:10px;cursor:pointer;font-family:inherit}
+.prog-fill{position:absolute;left:0;top:0;bottom:0;opacity:0.15}
+.prog-title{font-weight:700;font-size:14px;position:relative}
+.prog-sub{font-size:11px;margin-top:2px;position:relative}
+.data-row{display:flex;gap:10px;margin-bottom:8px}
+.data-btn{flex:1;padding:12px;border-radius:10px;border:1px solid #2A2A2A;background:transparent;color:#888;font-size:13px;cursor:pointer;text-align:center}
+.body-row{display:flex;gap:12px;margin-top:16px}
+.body-wrap{flex:1}
+.body-lbl{font-size:11px;color:#555;margin-bottom:5px}
+input[type=number],input[type=text],input[type=password]{width:100%;padding:12px;border-radius:10px;border:1px solid #2A2A2A;background:#1A1A1A;color:#E8E8E8;font-size:14px;outline:none}
+textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #2A2A2A;background:#1A1A1A;color:#E8E8E8;font-size:14px;font-family:inherit;resize:none;outline:none;line-height:1.5}
+textarea:focus,input[type=text]:focus,input[type=password]:focus{border-color:#3B82F6}
+.analysis-box{background:#1A1A1A;border-radius:12px;padding:20px;font-size:14px;line-height:1.75;color:#C8C8C8;white-space:pre-wrap;word-break:break-word;margin-bottom:16px}
+.loading-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:20px}
+.spinner{font-size:28px;color:#3B82F6;display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.info-line{font-size:10px;color:#333;text-align:center;margin-top:6px}
+.chart-wrap{margin-top:12px}
+.feedback-row{display:flex;gap:8px;margin-bottom:10px}
+.model-finding{border-left:2px solid #3B82F6;padding:10px 12px;margin-bottom:10px;background:#111;border-radius:0 8px 8px 0}
+.model-hypo{border-left:2px solid #F59E0B;padding:10px 12px;margin-bottom:10px;background:#111;border-radius:0 8px 8px 0}
+.conf-bar-wrap{height:4px;background:#2A2A2A;border-radius:2px;margin-top:6px}
+.conf-bar{height:4px;border-radius:2px}
+.divider{height:1px;background:#1A1A1A;margin:20px 0}
+.tab-btn{padding:8px 16px;border-radius:8px;border:1px solid #2A2A2A;background:transparent;color:#888;font-size:13px;font-weight:600;cursor:pointer}
+.tab-active{background:#3B82F6;color:#fff;border-color:#3B82F6}
+select{width:100%;padding:12px;border-radius:10px;border:1px solid #2A2A2A;background:#1A1A1A;color:#E8E8E8;font-size:14px;outline:none}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// ═══════════════════════════════════════════
+// AI Check-in v2.3 – Накопительная модель + гибридный AI
+// ═══════════════════════════════════════════
+
+// ── Конфигурация метрик ──
+var DAILY = [
+  { id:"irritation",   label:"Раздражение",          low:"спокоен",        high:"взрываюсь",       inv:true,  mid:false },
+  { id:"strategy",     label:"Стратегичность дня",   low:"хаос / пустота", high:"всё по курсу",    inv:false, mid:false },
+  { id:"cognition",    label:"Познание / новизна",   low:"день-копия",     high:"инсайт",          inv:false, mid:false },
+  { id:"anticipation", label:"Предвкушение",         low:"плоско",         high:"живое ожидание",  inv:false, mid:false },
+  { id:"clarity",      label:"Ясность ума",          low:"туман",          high:"кристально",      inv:false, mid:false },
+  { id:"energy",       label:"Энергия дня",          low:"выжат",          high:"наполнен",        inv:false, mid:false },
+  { id:"social",       label:"Социальный баланс",    low:"одиночество",    high:"истощён людьми",  inv:false, mid:true  },
+  { id:"relations",    label:"Качество отношений",   low:"напряжение",     high:"гармония",        inv:false, mid:false },
+  { id:"physical",     label:"Физическая активность",low:"ноль",           high:"полная нагрузка", inv:false, mid:false }
+];
+
+var TAGS = [
+  { id:"work",      label:"Работа" },
+  { id:"family",    label:"Семья" },
+  { id:"health",    label:"Здоровье" },
+  { id:"money",     label:"Деньги" },
+  { id:"learning",  label:"Обучение" },
+  { id:"rest",      label:"Отдых" },
+  { id:"surprise",  label:"Неожиданность" },
+  { id:"conflict",  label:"Конфликт" }
+];
+
+var WEEKLY = [
+  { id:"w_sat",  label:"Удовлетворённость неделей", low:"провал",                   high:"отличная" },
+  { id:"w_vec",  label:"Вектор недели",             low:"неделя случилась со мной", high:"я задал курс и удержал" },
+  { id:"w_prog", label:"Прогресс в ключевой цели",  low:"стоял на месте",           high:"реальный сдвиг" },
+  { id:"w_mean", label:"Смысловая наполненность",   low:"пусто",                    high:"насыщенно" }
+];
+
+// ── Ключи хранилища ──
+var SK = "pt_v4";
+var SK_MODEL = "pt_model_v2.3";
+
+// ── Состояние приложения ──
+var screen = "home";
+var data = { entries: [], weekly: [] };
+var userModel = { findings: [], hypotheses: [], lastAnalysis: null, analysisCount: 0 };
+var analysisText = "";
+var loadingType = null;
+var fMetrics = {};
+var fTags = [];
+var fNote = "";
+var fWeight = "";
+var fWaist = "";
+var pendingFeedback = [];
+
+// ── Хранилище ──
+function loadData() {
+  try { var r = localStorage.getItem(SK); return r ? JSON.parse(r) : { entries: [], weekly: [] }; }
+  catch(e) { return { entries: [], weekly: [] }; }
+}
+function saveData() { try { localStorage.setItem(SK, JSON.stringify(data)); } catch(e) {} }
+function loadModel() {
+  try { var r = localStorage.getItem(SK_MODEL); return r ? JSON.parse(r) : { findings: [], hypotheses: [], lastAnalysis: null, analysisCount: 0 }; }
+  catch(e) { return { findings: [], hypotheses: [], lastAnalysis: null, analysisCount: 0 }; }
+}
+function saveModel() { try { localStorage.setItem(SK_MODEL, JSON.stringify(userModel)); } catch(e) {} }
+
+// ── Настройки провайдера ──
+function getProvider() { return localStorage.getItem("pt_provider") || "openrouter"; }
+function setProvider(p) { localStorage.setItem("pt_provider", p); }
+function getApiKey() { return localStorage.getItem("pt_apikey") || ""; }
+function setApiKey(k) { localStorage.setItem("pt_apikey", k); }
+function getLocalUrl() { return localStorage.getItem("pt_local_url") || "http://localhost:11434"; }
+function setLocalUrl(u) { localStorage.setItem("pt_local_url", u); }
+function getLocalModel() { return localStorage.getItem("pt_local_model") || "qwen2.5:7b"; }
+function setLocalModel(m) { localStorage.setItem("pt_local_model", m); }
+
+// ── Утилиты ──
+function todayStr() { var d = new Date(); return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate()); }
+function p2(n) { return n < 10 ? "0"+n : ""+n; }
+function daysAgo(n) { var d = new Date(); d.setDate(d.getDate()-n); return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate()); }
+function formatDate() { return new Date().toLocaleDateString("ru-RU", { weekday:"long", day:"numeric", month:"long" }); }
+function mColor(val, inv) { var pct = inv ? (val-1)/9 : 1-(val-1)/9; if (pct < 0.33) return "#3B82F6"; if (pct < 0.66) return "#F59E0B"; return "#EF4444"; }
+function sliderBg(val, inv) { var pct = ((val-1)/9)*100; return "linear-gradient(to right," + mColor(val,inv) + " " + pct + "%,#2A2A2A " + pct + "%)"; }
+function todayEntry() { var t = todayStr(); for (var i=0;i<data.entries.length;i++) { if (data.entries[i].date===t) return data.entries[i]; } return null; }
+function calcStreak() { var s=0; for (var i=0;i<365;i++) { var d=daysAgo(i), found=false; for (var j=0;j<data.entries.length;j++) { if (data.entries[j].date===d) { found=true; break; } } if (found) s++; else break; } return s; }
+function daysToSunday() { var d=new Date().getDay(); return d===0?0:7-d; }
+function pluralDays(n) { if(n===1) return "день"; if(n>=2&&n<=4) return "дня"; return "дней"; }
+function el(id) { return document.getElementById(id); }
+function esc(s) { return (""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+// ── Статистика ──
+function mean(arr) { if (!arr.length) return 0; var s=0; for(var i=0;i<arr.length;i++) s+=arr[i]; return s/arr.length; }
+function pearson(xs, ys) {
+  var n=xs.length; if(n<3) return 0;
+  var mx=mean(xs), my=mean(ys), num=0, dx=0, dy=0;
+  for(var i=0;i<n;i++) { var a=xs[i]-mx, b=ys[i]-my; num+=a*b; dx+=a*a; dy+=b*b; }
+  var denom=Math.sqrt(dx*dy); return denom===0?0:num/denom;
+}
+function lagCorr(entries, keyA, keyB, lag) {
+  var xs=[], ys=[];
+  for(var i=lag;i<entries.length;i++) {
+    var va=entries[i-lag].metrics&&entries[i-lag].metrics[keyA];
+    var vb=entries[i].metrics&&entries[i].metrics[keyB];
+    if(va!==undefined&&vb!==undefined) { xs.push(va); ys.push(vb); }
+  }
+  return pearson(xs, ys);
+}
+function buildStats(entries) {
+  if(entries.length<3) return "";
+  var keys=["irritation","strategy","cognition","anticipation","clarity","energy","social","relations","physical"];
+  var lines=[];
+  var statsLine="Средние значения (стд.откл.):";
+  for(var k=0;k<keys.length;k++) {
+    var vals=[];
+    for(var i=0;i<entries.length;i++) { var v=entries[i].metrics&&entries[i].metrics[keys[k]]; if(v!==undefined) vals.push(v); }
+    if(vals.length) statsLine+="\n  "+keys[k]+": "+mean(vals).toFixed(2)+" (sd="+stdDev(vals).toFixed(2)+")";
+  }
+  lines.push(statsLine);
+  var pairs=[["strategy","irritation"],["cognition","irritation"],["physical","clarity"],["physical","energy"],["social","energy"],["anticipation","energy"],["strategy","relations"],["energy","cognition"]];
+  var corrLine="Корреляции (Пирсон):";
+  for(var p=0;p<pairs.length;p++) {
+    var xs=[],ys=[];
+    for(var i=0;i<entries.length;i++) {
+      var va=entries[i].metrics&&entries[i].metrics[pairs[p][0]];
+      var vb=entries[i].metrics&&entries[i].metrics[pairs[p][1]];
+      if(va!==undefined&&vb!==undefined){xs.push(va);ys.push(vb);}
+    }
+    var r=pearson(xs,ys);
+    corrLine+="\n  "+pairs[p][0]+" -> "+pairs[p][1]+": r="+r.toFixed(2);
+  }
+  lines.push(corrLine);
+  var lagLine="Лаговые корреляции (вчера -> сегодня):";
+  var lagPairs=[["strategy","irritation"],["physical","clarity"],["physical","energy"],["cognition","anticipation"],["irritation","relations"]];
+  for(var lp=0;lp<lagPairs.length;lp++) { var r=lagCorr(entries,lagPairs[lp][0],lagPairs[lp][1],1); lagLine+="\n  "+lagPairs[lp][0]+"(t-1) -> "+lagPairs[lp][1]+"(t): r="+r.toFixed(2); }
+  lines.push(lagLine);
+  if(entries.length>=14) {
+    var trendLine="Тренды (посл. 7 дней vs пред. 7):";
+    for(var k=0;k<keys.length;k++) {
+      var prev=[],last=[];
+      for(var i=entries.length-14;i<entries.length-7;i++) { var v=entries[i].metrics&&entries[i].metrics[keys[k]]; if(v!==undefined) prev.push(v); }
+      for(var i=entries.length-7;i<entries.length;i++) { var v=entries[i].metrics&&entries[i].metrics[keys[k]]; if(v!==undefined) last.push(v); }
+      if(prev.length&&last.length) { var delta=mean(last)-mean(prev); if(Math.abs(delta)>0.3) trendLine+="\n  "+keys[k]+": "+(delta>0?"+":"")+delta.toFixed(2); }
+    }
+    lines.push(trendLine);
+  }
+  var extremeDays=0;
+  for(var i=0;i<entries.length;i++) { var ir=entries[i].metrics&&entries[i].metrics["irritation"]; var st=entries[i].metrics&&entries[i].metrics["strategy"]; if((ir&&ir>=8)||(st&&st<=3)) extremeDays++; }
+  lines.push("Экстремальные дни: "+extremeDays+" из "+entries.length+" ("+Math.round(extremeDays/entries.length*100)+"%)");
+  return lines.join("\n\n");
+}
+function stdDev(arr) { if(arr.length<2) return 0; var m=mean(arr), s=0; for(var i=0;i<arr.length;i++) s+=(arr[i]-m)*(arr[i]-m); return Math.sqrt(s/(arr.length-1)); }
+
+// ── AI: гибридный вызов ──
+function callAI(prompt, cb) {
+  var provider = getProvider();
+  if (provider === "local") {
+    callLocal(prompt, cb);
+  } else {
+    callCloud(provider, prompt, cb);
+  }
+}
+
+function callCloud(provider, prompt, cb) {
+  var key = getApiKey();
+  if (!key) { cb("Нет API-ключа. Добавь ключ в настройках."); return; }
+  var url, headers, body;
+  var model = provider === "anthropic" ? "claude-sonnet-4-20250514" : "anthropic/claude-sonnet-4";
+  if (provider === "anthropic") {
+    url = "https://api.anthropic.com/v1/messages";
+    headers = { "Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" };
+    body = JSON.stringify({ model: model, max_tokens: 1500, messages: [{ role: "user", content: prompt }] });
+  } else { // openrouter
+    url = "https://openrouter.ai/api/v1/chat/completions";
+    headers = { "Content-Type": "application/json", "Authorization": "Bearer " + key, "HTTP-Referer": window.location.origin, "X-Title": "AI Check-in" };
+    body = JSON.stringify({ model: model, max_tokens: 1500, messages: [{ role: "user", content: prompt }] });
+  }
+  fetch(url, { method: "POST", headers: headers, body: body })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      var text = "";
+      if (provider === "anthropic") {
+        if (d.content) { for(var i=0;i<d.content.length;i++) { if(d.content[i].type==="text"){text=d.content[i].text;break;} } }
+      } else {
+        if (d.choices && d.choices.length > 0 && d.choices[0].message) { text = d.choices[0].message.content; }
+      }
+      cb(text || "Пустой ответ.");
+    })
+    .catch(function(err) { cb("Ошибка: " + err.message); });
+}
+
+function callLocal(prompt, cb) {
+  var url = getLocalUrl() + "/api/generate";
+  var model = getLocalModel();
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: model, prompt: prompt, stream: false, options: { num_predict: 1500, temperature: 0.7 } })
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(d) { cb(d.response || ""); })
+    .catch(function(err) { cb("Ошибка локальной модели: " + err.message + ". Ollama запущен?"); });
+}
+
+// ── Промпты и модель ──
+function buildModelContext() {
+  if (!userModel.findings.length && !userModel.hypotheses.length) return "";
+  var lines = "НАКОПЛЕННАЯ МОДЕЛЬ ПОЛЬЗОВАТЕЛЯ (анализ #" + userModel.analysisCount + "):";
+  if (userModel.findings.length) { lines += "\nПодтверждённые паттерны:"; for(var i=0;i<userModel.findings.length;i++) { var f=userModel.findings[i]; lines += "\n  - " + f.text + " [уверенность: " + f.confidence + "%]"; } }
+  if (userModel.hypotheses.length) { lines += "\nГипотезы:"; for(var i=0;i<userModel.hypotheses.length;i++) { var h=userModel.hypotheses[i]; lines += "\n  - " + h.text + " [" + h.confidence + "%]"; } }
+  return lines;
+}
+
+function buildWeeklyPrompt() {
+  var last7=data.entries.slice(-7);
+  var lines=""; for(var i=0;i<last7.length;i++) { var e=last7[i]; var vals=""; for(var j=0;j<DAILY.length;j++) { vals+=DAILY[j].id+":"+(e.metrics?(e.metrics[DAILY[j].id]||"—"):"—"); if(j<DAILY.length-1) vals+=" "; } var tagLabels=[]; if(e.tags){for(var t=0;t<e.tags.length;t++){for(var k=0;k<TAGS.length;k++){if(TAGS[k].id===e.tags[t])tagLabels.push(TAGS[k].label);}}} lines+=e.date+" | "+vals+" | теги: "+(tagLabels.join(",")||"—"); if(e.note) lines+=" | заметка: "+e.note; lines+="\n"; }
+  var stats=buildStats(data.entries);
+  var modelCtx=buildModelContext();
+  return "Ты аналитик поведенческих паттернов. Тон: прямой, без похвал.\n\n" + (modelCtx?modelCtx+"\n\n":"") + "Данные (последние 7 дней):\n"+lines+"\n" + (stats?"СТАТИСТИКА:\n"+stats+"\n\n":"") + "Задача: еженедельный разбор. 1. Суть. 2. Корреляции. 3. Провалы. 4. Конкретный вывод на неделю. " + (modelCtx?"5. Что нового?":"") + "\nБез вступлений.\n\nВ конце строка ---MODEL--- и JSON: {\"findings\":[{\"text\":\"...\",\"confidence\":85}],\"hypotheses\":[{\"text\":\"...\",\"confidence\":45}]}";
+}
+
+function buildPatternsPrompt() {
+  var lines=""; for(var i=0;i<data.entries.length;i++) { var e=data.entries[i]; var vals=""; for(var j=0;j<DAILY.length;j++) vals+=DAILY[j].id+":"+(e.metrics?(e.metrics[DAILY[j].id]||0):0)+" "; var tagIds=e.tags?e.tags.join(","):"—"; lines+=e.date+" "+vals+"tags:"+tagIds+(e.note?" note:"+e.note.slice(0,40):"")+"\n"; }
+  var stats=buildStats(data.entries);
+  var modelCtx=buildModelContext();
+  return "Ты аналитик поведенческих паттернов. Тон: жёсткий, прямой. Контекст: мужчина 50 лет, интроверт, инвестор.\n\n" + (modelCtx?modelCtx+"\n\n":"") + "Данные ("+data.entries.length+" дней):\n"+lines+"\n" + (stats?"СТАТИСТИКА:\n"+stats+"\n\n":"") + "Задача (5-8 абзацев): 1. Циклы. 2. Цепочки с лагом. 3. Слепые пятна. 4. Стеклянные стены. 5. Корреляции. 6. Жёсткий итог. " + (modelCtx?"7. Что изменилось?":"") + "\nБез вступлений.\n\nВ конце ---MODEL--- и JSON: {\"findings\":[{\"text\":\"...\",\"confidence\":85}],\"hypotheses\":[{\"text\":\"...\",\"confidence\":45}]}";
+}
+
+function parseModelFromResponse(raw) {
+  var parts=raw.split("---MODEL---");
+  if(parts.length<2) return { text: raw, model: null };
+  try { return { text: parts[0].trim(), model: JSON.parse(parts[1].trim()) }; } catch(e) { return { text: parts[0].trim(), model: null }; }
+}
+
+function mergeModel(newModel) {
+  if (!newModel) return;
+  userModel.analysisCount++;
+  var today = todayStr();
+  function updateOrCreate(list, item, isFinding) {
+    var found = false;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].text.slice(0, 40) === item.text.slice(0, 40)) {
+        var oldConf = list[i].confidence;
+        var newConf = Math.round((oldConf + item.confidence) / 2 + (isFinding ? 5 : 0));
+        newConf = Math.min(99, Math.max(1, newConf));
+        list[i].confidence = newConf;
+        if (!list[i].confidence_history) list[i].confidence_history = [];
+        list[i].confidence_history.push({ date: today, value: newConf });
+        if (item.evidence) {
+          if (!list[i].evidence) list[i].evidence = { occurrences: 0, confirmations: 0, contradictions: 0 };
+          list[i].evidence.occurrences += item.evidence.occurrences || 0;
+          list[i].evidence.confirmations += item.evidence.confirmations || 0;
+          list[i].evidence.contradictions += item.evidence.contradictions || 0;
+        }
+        if (item.metrics_involved) list[i].metrics_involved = item.metrics_involved;
+        found = true; break;
+      }
+    }
+    if (!found && item.confidence >= (isFinding ? 70 : 20)) {
+      list.push({
+        id: (isFinding ? 'f_' : 'h_') + Date.now() + Math.random(),
+        text: item.text,
+        confidence: item.confidence,
+        confidence_history: [{ date: today, value: item.confidence }],
+        evidence: item.evidence || { occurrences: 1, confirmations: 1, contradictions: 0 },
+        metrics_involved: item.metrics_involved || []
+      });
+    }
+  }
+  if (newModel.findings) for (var i = 0; i < newModel.findings.length; i++) updateOrCreate(userModel.findings, newModel.findings[i], true);
+  if (newModel.hypotheses) for (var i = 0; i < newModel.hypotheses.length; i++) updateOrCreate(userModel.hypotheses, newModel.hypotheses[i], false);
+  for (var i = userModel.hypotheses.length - 1; i >= 0; i--) {
+    if (userModel.hypotheses[i].confidence >= 70) {
+      userModel.hypotheses[i].id = 'f_' + Date.now() + Math.random();
+      userModel.findings.push(userModel.hypotheses[i]);
+      userModel.hypotheses.splice(i, 1);
+    } else if (userModel.hypotheses[i].confidence < 20) {
+      userModel.hypotheses.splice(i, 1);
+    }
+  }
+  userModel.lastAnalysis = today;
+  saveModel();
+}
+
+function runAnalysis(type) {
+  if (!getApiKey() && getProvider() !== "local") { goTo("settings"); return; }
+  loadingType = type; screen = "loading"; render();
+  var prompt = type === "weekly" ? buildWeeklyPrompt() : buildPatternsPrompt();
+  callAI(prompt, function(raw) {
+    var parsed = parseModelFromResponse(raw);
+    analysisText = parsed.text;
+    if (parsed.model) { mergeModel(parsed.model); pendingFeedback = []; var allItems = (parsed.model.findings||[]).concat(parsed.model.hypotheses||[]); for (var i = 0; i < allItems.length && i < 5; i++) pendingFeedback.push({ text: allItems[i].text, conf: allItems[i].confidence, verdict: null }); }
+    loadingType = null; screen = "analysis"; render();
+  });
+}
+
+// ── Рендер-хелперы ──
+function renderSlider(id, label, low, high, mid, val, inv, prefix) {
+  var color=mColor(val,inv), bg=sliderBg(val,inv);
+  var midHtml=mid?'<span class="hint-c">оптимум=5</span>':'<span></span>';
+  return '<div class="metric-row"><div class="metric-top"><span class="metric-name">'+esc(label)+'</span><span class="metric-val" id="mv_'+prefix+'_'+id+'" style="color:'+color+'">'+val+'</span></div><input type="range" min="1" max="10" value="'+val+'" style="background:'+bg+'" oninput="onSlider(\''+prefix+'\',\''+id+'\',this.value,'+(inv?1:0)+')"><div class="metric-hints"><span class="hint">'+esc(low)+'</span>'+midHtml+'<span class="hint hint-r">'+esc(high)+'</span></div></div>';
+}
+function renderProgressBtn(label, color, collected, required, action, loading) {
+  var ready=collected>=required, pct=Math.min(100,Math.round((collected/required)*100));
+  var bg=ready?color:"#1A1A1A", titleColor=ready?"#0F0F0F":"#E8E8E8", subColor=ready?"rgba(0,0,0,0.6)":"#555";
+  var sub=ready?"Нажми для запуска":(collected+" / "+required+" дней — ещё "+(required-collected));
+  var titleText=loading?"Анализирую...":label;
+  var onclick=(ready&&!loading)?'runAnalysis("'+action+'")':'', cursor=(ready&&!loading)?"pointer":"default";
+  var fill=!ready?'<div class="prog-fill" style="width:'+pct+'%;background:'+color+'"></div>':'';
+  return '<button class="prog-btn" style="background:'+bg+';cursor:'+cursor+'" onclick="'+onclick+'">'+fill+'<div class="prog-title" style="color:'+titleColor+'">'+esc(titleText)+'</div><div class="prog-sub" style="color:'+subColor+'">'+esc(sub)+'</div></button>';
+}
+function renderMiniChart() {
+  if(data.entries.length<2) return "";
+  var last=data.entries.slice(-7), W=340,H=56,pad=6;
+  var series=[{key:"strategy",color:"#3B82F6"},{key:"irritation",color:"#EF4444"},{key:"energy",color:"#F59E0B"}];
+  var svgLines="";
+  for(var s=0;s<series.length;s++) { var pts=[]; for(var i=0;i<last.length;i++) { var v=(last[i].metrics&&last[i].metrics[series[s].key])?last[i].metrics[series[s].key]:5; var x=pad+(last.length>1?(i/(last.length-1)):0)*(W-pad*2); var y=H-pad-((v-1)/9)*(H-pad*2); pts.push(x.toFixed(1)+","+y.toFixed(1)); } svgLines+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+series[s].color+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>'; }
+  return '<div class="chart-wrap"><svg width="100%" viewBox="0 0 '+W+' '+H+'" style="display:block">'+svgLines+'</svg><div style="display:flex;gap:12px;margin-top:4px"><span style="font-size:10px;color:#3B82F6">стратегия</span><span style="font-size:10px;color:#EF4444">раздражение</span><span style="font-size:10px;color:#F59E0B">энергия</span></div></div>';
+}
+
+// ── Экраны ──
+function renderHome() {
+  var te=todayEntry(), count=data.entries.length, streak=calcStreak(), weeklyCount=data.weekly?data.weekly.length:0;
+  var todayCard="";
+  if(te) {
+    var qsHtml="";
+    [{key:"irritation",label:"Раздр.",inv:true},{key:"strategy",label:"Стратег.",inv:false},{key:"cognition",label:"Познание",inv:false},{key:"energy",label:"Энергия",inv:false}].forEach(function(q){
+      var v=(te.metrics&&te.metrics[q.key])?te.metrics[q.key]:5;
+      qsHtml+='<div class="qs-item"><div class="qs-val" style="color:'+mColor(v,q.inv)+'">'+v+'</div><div class="qs-lbl">'+esc(q.label)+'</div></div>';
+    });
+    var tagLabels=[]; if(te.tags){te.tags.forEach(function(tid){TAGS.forEach(function(t){if(t.id===tid)tagLabels.push(t.label);});});}
+    todayCard='<div class="card-green"><div style="font-size:12px;color:#4CAF50;font-weight:600;margin-bottom:10px">Чек-ин выполнен</div><div class="qs-row">'+qsHtml+'</div><div style="margin-top:8px;font-size:11px;color:#3B82F6">'+esc(tagLabels.join(", "))+'</div>'+(te.note?'<div style="margin-top:6px;font-size:11px;color:#666;font-style:italic">'+esc(te.note)+'</div>':'')+renderMiniChart()+'</div>';
+  } else { todayCard='<div class="card"><div style="color:#555;font-size:13px">Сегодня чек-ин не заполнен</div></div>'; }
+
+  var modelHtml="";
+  if(userModel.findings.length||userModel.hypotheses.length) {
+    modelHtml='<div class="card-amber"><div style="font-size:11px;color:#F59E0B;font-weight:600;margin-bottom:8px">МОДЕЛЬ #'+userModel.analysisCount+'</div>';
+    for(var i=0;i<Math.min(2,userModel.findings.length);i++){ var f=userModel.findings[i]; modelHtml+='<div style="font-size:12px;color:#C8C8C8;margin-bottom:4px"><span style="color:#3B82F6">'+f.confidence+'%</span> '+esc(f.text)+'</div>'; }
+    if(userModel.hypotheses.length) modelHtml+='<div style="font-size:11px;color:#555;margin-top:6px">'+userModel.hypotheses.length+' гипотез в проверке</div>';
+    modelHtml+='</div>';
+  }
+
+  var wLoading=loadingType==="weekly", pLoading=loadingType==="patterns";
+  var lastDate=count>0?data.entries[data.entries.length-1].date:"—";
+  var infoLine=count>0?(count+" дн / последний: "+lastDate):"Данных пока нет";
+  var hasKey=!!getApiKey() || getProvider()==="local";
+
+  var html='<div class="eyebrow">AI Check-in</div><h1>'+formatDate()+'</h1>'+todayCard+modelHtml+
+    '<button class="'+(te?"btn btn-ghost":"btn btn-blue")+'" onclick="goTo(\'checkin\')">'+(te?"Изменить чек-ин":"Вечерний чек-ин")+'</button>'+
+    (daysToSunday()===0?'<button class="btn btn-ghost" onclick="goTo(\'weekly\')">Недельный срез</button>':'<div class="prog-btn" style="background:#1A1A1A;cursor:default;margin-bottom:10px"><div class="prog-fill" style="width:'+Math.round(((7-daysToSunday())/7)*100)+'%;background:#888"></div><div class="prog-title" style="color:#E8E8E8">Недельный срез</div><div class="prog-sub" style="color:#555">Доступен в воскресенье — ещё '+daysToSunday()+' '+pluralDays(daysToSunday())+'</div></div>')+
+    '<div class="stats"><div class="stat-box"><div class="stat-num">'+count+'</div><div class="stat-lbl">Дней</div></div><div class="stat-box"><div class="stat-num">'+weeklyCount+'</div><div class="stat-lbl">Недель</div></div><div class="stat-box"><div class="stat-num">'+streak+'</div><div class="stat-lbl">Стрик</div></div></div>'+
+    '<div class="section-label">Анализ</div>'+
+    (!hasKey?'<div style="font-size:12px;color:#F59E0B;margin-bottom:10px">Не задан API-ключ — <span style="cursor:pointer;text-decoration:underline" onclick="goTo(\'settings\')">настроить</span></div>':'')+
+    renderProgressBtn("Недельный анализ","#3B82F6",count,7,"weekly",wLoading)+
+    renderProgressBtn("Паттерны","#F59E0B",count,30,"patterns",pLoading)+
+    (userModel.findings.length?'<button class="btn btn-ghost" style="margin-top:10px" onclick="goTo(\'model\')">Эволюция модели</button>':'')+
+    '<div class="data-row" style="margin-top:20px"><button class="data-btn" onclick="exportData()">Экспорт</button><button class="data-btn" onclick="importData()">Импорт</button></div>'+
+    '<div class="data-row"><button class="data-btn" onclick="goTo(\'settings\')">Настройки</button></div>'+
+    '<div class="info-line">'+esc(infoLine)+'</div>';
+  el("app").innerHTML=html;
+}
+
+function renderCheckin() {
+  var te=todayEntry();
+  DAILY.forEach(function(m){ if(fMetrics[m.id]===undefined) fMetrics[m.id]=(te&&te.metrics&&te.metrics[m.id])?te.metrics[m.id]:5; });
+  if(!fTags.length&&te&&te.tags) fTags=te.tags.slice();
+  if(!fNote&&te&&te.note) fNote=te.note;
+  var slidersHtml=""; DAILY.forEach(function(m){ slidersHtml+=renderSlider(m.id,m.label,m.low,m.high,m.mid,fMetrics[m.id],m.inv,"ci"); });
+  var tagsHtml=""; TAGS.forEach(function(t){ var active=fTags.includes(t.id); tagsHtml+='<button class="tag'+(active?' tag-active':'')+'" onclick="toggleTag(\''+t.id+'\')">'+esc(t.label)+'</button>'; });
+  var canSave=fTags.length>0;
+  var html='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Чек-ин '+todayStr()+'</span></div>'+slidersHtml+
+    '<div style="margin-top:20px"><div class="section-label">Тег дня (до двух)</div><div class="tags" id="tags-wrap">'+tagsHtml+'</div></div>'+
+    '<div style="margin-top:20px"><div class="section-label">Что произошло?</div><textarea id="note-field" rows="2" placeholder="Одно предложение о главном событии дня...">'+esc(fNote)+'</textarea></div>'+
+    '<button id="save-btn" class="btn '+(canSave?"btn-blue":"btn-dim")+'" style="margin-top:24px" onclick="saveCheckin()">Сохранить</button>';
+  el("app").innerHTML=html;
+}
+
+function renderWeekly() {
+  var last=(data.weekly&&data.weekly.length>0)?data.weekly[data.weekly.length-1]:null;
+  WEEKLY.forEach(function(m){ if(fMetrics[m.id]===undefined) fMetrics[m.id]=(last&&last[m.id])?last[m.id]:5; });
+  var slidersHtml=""; WEEKLY.forEach(function(m){ slidersHtml+=renderSlider(m.id,m.label,m.low,m.high,false,fMetrics[m.id],false,"wk"); });
+  var html='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Недельный срез</span></div>'+slidersHtml+
+    '<div class="section-label" style="margin-top:8px">Замеры тела</div><div class="body-row"><div class="body-wrap"><div class="body-lbl">Вес (кг)</div><input type="number" id="inp-w" value="'+esc(fWeight)+'" step="0.1" placeholder="—"></div><div class="body-wrap"><div class="body-lbl">Талия (см)</div><input type="number" id="inp-wa" value="'+esc(fWaist)+'" placeholder="—"></div></div>'+
+    '<button class="btn btn-blue" style="margin-top:28px" onclick="saveWeekly()">Сохранить неделю</button>';
+  el("app").innerHTML=html;
+}
+
+function renderLoading() {
+  el("app").innerHTML='<div class="loading-screen"><div style="font-size:13px;color:#555">'+(loadingType==="weekly"?"Недельный анализ":"Паттерны")+'</div><div style="font-size:15px;font-weight:600">Анализирую данные...</div><div class="spinner">&#9675;</div></div>';
+}
+
+function renderAnalysis() {
+  var feedbackHtml="";
+  if(pendingFeedback.length) {
+    feedbackHtml='<div class="section-label" style="margin-top:24px">Оцени выводы</div>';
+    for(var i=0;i<pendingFeedback.length;i++) {
+      var pf=pendingFeedback[i];
+      feedbackHtml+='<div style="margin-bottom:12px"><div style="font-size:12px;color:#888;margin-bottom:6px">'+esc(pf.text.slice(0,80))+(pf.text.length>80?"...":"")+'</div><div class="feedback-row"><button class="btn-sm" style="background:'+(pf.verdict==="yes"?"#3B82F6":"#1A1A1A")+';color:'+(pf.verdict==="yes"?"#fff":"#888")+'" onclick="setFeedback('+i+',\'yes\')">Да</button><button class="btn-sm" style="background:'+(pf.verdict==="partial"?"#F59E0B":"#1A1A1A")+';color:'+(pf.verdict==="partial"?"#0F0F0F":"#888")+'" onclick="setFeedback('+i+',\'partial\')">Частично</button><button class="btn-sm" style="background:'+(pf.verdict==="no"?"#EF4444":"#1A1A1A")+';color:'+(pf.verdict==="no"?"#fff":"#888")+'" onclick="setFeedback('+i+',\'no\')">Нет</button></div></div>';
+    }
+    if(pendingFeedback.every(function(p){return p.verdict;})) feedbackHtml+='<button class="btn btn-blue" onclick="applyFeedback()">Применить оценки</button>';
+  }
+  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Анализ</span></div><div class="analysis-box">'+esc(analysisText)+'</div>'+feedbackHtml;
+}
+
+// ── Эволюция модели ──
+function renderModelScreen() {
+  var html='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Модель личности</span></div>';
+  html+='<div style="display:flex;gap:8px;margin-bottom:20px"><button class="tab-btn tab-active" onclick="switchModelTab(\'overview\')">Обзор</button><button class="tab-btn" onclick="switchModelTab(\'patterns\')">Паттерны</button><button class="tab-btn" onclick="switchModelTab(\'graph\')">Граф</button></div><div id="model-tab-content"></div>';
+  el("app").innerHTML=html;
+  renderModelTab('overview');
+}
+function switchModelTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('tab-active');});
+  event.target.classList.add('tab-active');
+  renderModelTab(tab);
+}
+function renderModelTab(tab) {
+  var container=el("model-tab-content"); if(!container) return;
+  if(tab==='overview'){
+    var numFindings=userModel.findings.length, avgConf=numFindings?Math.round(userModel.findings.reduce(function(s,f){return s+f.confidence;},0)/numFindings):0, topFindings=userModel.findings.slice().sort(function(a,b){return b.confidence-a.confidence;}).slice(0,3);
+    var html='<div class="stats" style="margin-bottom:20px"><div class="stat-box"><div class="stat-num">'+numFindings+'</div><div class="stat-lbl">Находок</div></div><div class="stat-box"><div class="stat-num">'+avgConf+'%</div><div class="stat-lbl">Ср. уверенность</div></div><div class="stat-box"><div class="stat-num">'+userModel.hypotheses.length+'</div><div class="stat-lbl">Гипотез</div></div></div>';
+    if(topFindings.length){html+='<div class="section-label">Ключевые паттерны</div>'; topFindings.forEach(function(f){html+='<div class="model-finding"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:600;color:#E8E8E8">'+esc(f.text)+'</span><span style="font-size:18px;font-weight:700;color:#3B82F6">'+f.confidence+'%</span></div><div class="conf-bar-wrap"><div class="conf-bar" style="width:'+f.confidence+'%;background:#3B82F6"></div></div>'+(f.evidence?'<div style="font-size:10px;color:#555;margin-top:4px">Наблюдений: '+f.evidence.occurrences+', +/-: '+f.evidence.confirmations+'/'+f.evidence.contradictions+'</div>':'')+'</div>';});}
+    html+='<div style="margin-top:20px;font-size:11px;color:#444">Последний анализ: '+(userModel.lastAnalysis||'—')+'</div>';
+    container.innerHTML=html;
+  } else if(tab==='patterns'){
+    var html='<div class="section-label">Подтверждённые</div>';
+    userModel.findings.forEach(function(f){html+=renderPatternItem(f,true);});
+    if(userModel.hypotheses.length){html+='<div class="section-label" style="margin-top:20px">Гипотезы</div>'; userModel.hypotheses.forEach(function(h){html+=renderPatternItem(h,false);});}
+    container.innerHTML=html;
+  } else if(tab==='graph'){
+    container.innerHTML=renderCorrelationGraph();
+  }
+}
+function renderPatternItem(item,isFinding){
+  var cls=isFinding?'model-finding':'model-hypo', color=isFinding?'#3B82F6':'#F59E0B', historyHtml='';
+  if(item.confidence_history&&item.confidence_history.length>1){historyHtml='<div style="margin-top:6px;font-size:10px;color:#555">История: '; item.confidence_history.forEach(function(h,i){historyHtml+=h.date+' → '+h.value+'%'; if(i<item.confidence_history.length-1)historyHtml+=', ';}); historyHtml+='</div>';}
+  return '<div class="'+cls+'"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:14px;font-weight:600;color:#E8E8E8">'+esc(item.text)+'</span><span style="font-size:18px;font-weight:700;color:'+color+'">'+item.confidence+'%</span></div><div class="conf-bar-wrap"><div class="conf-bar" style="width:'+item.confidence+'%;background:'+color+'"></div></div>'+(item.evidence?'<div style="font-size:10px;color:#555;margin-top:4px">Наблюдений: '+item.evidence.occurrences+', +/-: '+item.evidence.confirmations+'/'+item.evidence.contradictions+'</div>':'')+historyHtml+'</div>';
+}
+function renderCorrelationGraph(){
+  var allItems=userModel.findings.concat(userModel.hypotheses), metricsSet={}, edges=[];
+  function addEdge(source,target,conf){ for(var i=0;i<edges.length;i++){if((edges[i].source===source&&edges[i].target===target)||(edges[i].source===target&&edges[i].target===source)){edges[i].confidence=Math.max(edges[i].confidence,conf);return;}} edges.push({source:source,target:target,confidence:conf}); }
+  allItems.forEach(function(item){ var metrics=item.metrics_involved||[]; metrics.forEach(function(m){metricsSet[m]=true;}); for(var j=0;j<metrics.length;j++){ for(var k=j+1;k<metrics.length;k++){ addEdge(metrics[j],metrics[k],item.confidence); } } });
+  var keys=Object.keys(metricsSet);
+  if(keys.length===0) return '<div style="color:#555;font-size:13px;padding:40px 0;text-align:center">Недостаточно данных для графа связей. Проведите хотя бы один анализ.</div>';
+  var width=340,height=280,cx=width/2,cy=height/2,radius=Math.min(cx,cy)-20,positions={};
+  keys.forEach(function(k,i){ var angle=(i/keys.length)*2*Math.PI-Math.PI/2; positions[k]={x:cx+radius*Math.cos(angle),y:cy+radius*Math.sin(angle)}; });
+  var svg='<svg width="100%" viewBox="0 0 '+width+' '+height+'" style="background:#1A1A1A;border-radius:12px;margin-top:10px">';
+  edges.forEach(function(e){ var p1=positions[e.source],p2=positions[e.target]; if(p1&&p2){ var alpha=e.confidence/100; svg+='<line x1="'+p1.x+'" y1="'+p1.y+'" x2="'+p2.x+'" y2="'+p2.y+'" stroke="rgba(59,130,246,'+alpha+')" stroke-width="2"/>';} });
+  edges.filter(function(e){return e.confidence>=60;}).forEach(function(e){ var p1=positions[e.source],p2=positions[e.target]; if(p1&&p2){ var mx=(p1.x+p2.x)/2,my=(p1.y+p2.y)/2; svg+='<text x="'+mx+'" y="'+my+'" fill="#888" font-size="9" text-anchor="middle">'+e.confidence+'%</text>';} });
+  keys.forEach(function(k){ var p=positions[k],label=k; DAILY.forEach(function(d){if(d.id===k)label=d.label;}); svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="16" fill="#0F0F0F" stroke="#3B82F6" stroke-width="2"/><text x="'+p.x+'" y="'+p.y+'" fill="#E8E8E8" font-size="10" text-anchor="middle" alignment-baseline="middle">'+esc(label.slice(0,5))+'</text>'; });
+  svg+='</svg>';
+  return '<div class="section-label">Связи метрик</div>'+svg;
+}
+
+function renderSettings() {
+  var provider=getProvider(), key=getApiKey(), localUrl=getLocalUrl(), localModel=getLocalModel();
+  var masked=key?key.slice(0,8)+"...":"";
+  var html='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Настройки</span></div>';
+  html+='<div class="section-label">Провайдер AI</div><select id="prov-sel" onchange="updateSettingsUI()"><option value="openrouter"'+ (provider==="openrouter"?" selected":"")+'>OpenRouter (рекомендуемый)</option><option value="anthropic"'+ (provider==="anthropic"?" selected":"")+'>Anthropic</option><option value="local"'+ (provider==="local"?" selected":"")+'>Локальный Ollama</option></select>';
+  html+='<div id="cloud-settings" style="display:'+(provider!=="local"?"block":"none")+'"><div class="section-label" style="margin-top:14px">API-ключ</div><input type="password" id="key-input" placeholder="sk-..." value="'+esc(key)+'">'+(masked?'<div style="font-size:11px;color:#444;margin-top:6px">Текущий: '+esc(masked)+'</div>':'')+'</div>';
+  html+='<div id="local-settings" style="display:'+(provider==="local"?"block":"none")+'"><div class="section-label" style="margin-top:14px">URL</div><input type="text" id="local-url" placeholder="http://localhost:11434" value="'+esc(localUrl)+'"><div class="section-label" style="margin-top:10px">Модель</div><input type="text" id="local-model" placeholder="qwen2.5:7b" value="'+esc(localModel)+'"></div>';
+  html+='<button class="btn btn-blue" style="margin-top:20px" onclick="saveSettings()">Сохранить настройки</button>';
+  html+='<div class="divider"></div><div class="section-label">Данные</div><button class="btn btn-ghost" onclick="resetModel()">Сбросить модель</button><button class="btn btn-ghost" style="color:#EF4444;border-color:#3A1A1A" onclick="resetAll()">Удалить все данные</button>';
+  el("app").innerHTML=html;
+}
+function updateSettingsUI() {
+  var provider=el("prov-sel").value;
+  el("cloud-settings").style.display=provider!=="local"?"block":"none";
+  el("local-settings").style.display=provider==="local"?"block":"none";
+}
+function saveSettings() {
+  setProvider(el("prov-sel").value);
+  if(el("prov-sel").value!=="local"){ setApiKey(el("key-input").value.trim()); }
+  else { setLocalUrl(el("local-url").value.trim()); setLocalModel(el("local-model").value.trim()); }
+  alert("Настройки сохранены."); goTo("home");
+}
+
+// ── Навигация и действия ──
+function goTo(s){ if(s==="home"||s==="checkin"){fMetrics={};fTags=[];fNote="";fWeight="";fWaist="";} screen=s; render(); }
+function render(){ if(screen==="home") renderHome(); else if(screen==="checkin") renderCheckin(); else if(screen==="weekly") renderWeekly(); else if(screen==="loading") renderLoading(); else if(screen==="analysis") renderAnalysis(); else if(screen==="settings") renderSettings(); else if(screen==="model") renderModelScreen(); }
+function onSlider(prefix,id,val,inv){ val=Number(val);fMetrics[id]=val;var vEl=el("mv_"+prefix+"_"+id);if(vEl){vEl.textContent=val;vEl.style.color=mColor(val,inv===1);} event.target.style.background=sliderBg(val,inv===1); }
+function toggleTag(id){ if(fTags.includes(id)) fTags=fTags.filter(function(t){return t!==id;}); else if(fTags.length<2) fTags.push(id); var tagsHtml=""; TAGS.forEach(function(t){ var active=fTags.includes(t.id); tagsHtml+='<button class="tag'+(active?' tag-active':'')+'" onclick="toggleTag(\''+t.id+'\')">'+esc(t.label)+'</button>'; }); var tw=el("tags-wrap"); if(tw) tw.innerHTML=tagsHtml; var sb=el("save-btn"); if(sb) sb.className="btn "+(fTags.length>0?"btn-blue":"btn-dim"); }
+function saveCheckin(){ if(!fTags.length) return; var noteEl=el("note-field"); var note=noteEl?noteEl.value.trim():""; var entry={date:todayStr(),metrics:{},tags:fTags.slice(),note:note}; for(var k in fMetrics) entry.metrics[k]=fMetrics[k]; var idx=-1; for(var i=0;i<data.entries.length;i++){if(data.entries[i].date===entry.date){idx=i;break;}} if(idx>=0) data.entries[idx]=entry; else data.entries.push(entry); data.entries.sort(function(a,b){return a.date<b.date?-1:1;}); saveData(); goTo("home"); }
+function saveWeekly(){ var w=el("inp-w")?el("inp-w").value:""; var wa=el("inp-wa")?el("inp-wa").value:""; var e={date:todayStr(),weight:w,waist:wa}; for(var k in fMetrics) e[k]=fMetrics[k]; if(!data.weekly) data.weekly=[]; var idx=-1; for(var i=0;i<data.weekly.length;i++){if(data.weekly[i].date===e.date){idx=i;break;}} if(idx>=0) data.weekly[idx]=e; else data.weekly.push(e); saveData(); goTo("home"); }
+function setFeedback(idx,verdict){ pendingFeedback[idx].verdict=verdict; renderAnalysis(); }
+function applyFeedback(){ pendingFeedback.forEach(function(pf){ var delta=pf.verdict==="yes"?15:pf.verdict==="partial"?0:-20; function applyTo(list){ for(var i=0;i<list.length;i++){ if(list[i].text.slice(0,40)===pf.text.slice(0,40)){ list[i].confidence=Math.max(1,Math.min(99,list[i].confidence+delta)); if(list[i].confidence<30&&list===userModel.findings) list.splice(i,1); else if(list[i].confidence<20&&list===userModel.hypotheses) list.splice(i,1); break; } } } applyTo(userModel.findings); applyTo(userModel.hypotheses); }); saveModel(); pendingFeedback=[]; renderAnalysis(); }
+function resetModel(){ if(confirm("Сбросить модель пользователя?")){ userModel={findings:[],hypotheses:[],lastAnalysis:null,analysisCount:0}; saveModel(); goTo("home"); } }
+function resetAll(){ if(confirm("Удалить ВСЕ данные?")){ localStorage.removeItem(SK); localStorage.removeItem(SK_MODEL); data={entries:[],weekly:[]}; userModel={findings:[],hypotheses:[],lastAnalysis:null,analysisCount:0}; goTo("home"); } }
+function exportData(){ var payload={data:data,userModel:userModel}; var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}); var url=URL.createObjectURL(blob); var a=document.createElement("a"); a.href=url; a.download="tracker_"+todayStr()+".json"; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
+function importData(){
+  var input=document.createElement("input"); input.type="file"; input.accept=".json";
+  input.onchange=function(e){
+    var file=e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      try{ var parsed=JSON.parse(ev.target.result);
+        if(parsed.data&&parsed.data.entries){
+          var existing=[]; for(var i=0;i<data.entries.length;i++){ var found=false; for(var j=0;j<parsed.data.entries.length;j++){if(data.entries[i].date===parsed.data.entries[j].date){found=true;break;}} if(!found) existing.push(data.entries[i]); }
+          data.entries=existing.concat(parsed.data.entries); data.entries.sort(function(a,b){return a.date<b.date?-1:1;});
+          if(parsed.data.weekly) data.weekly=parsed.data.weekly;
+          if(parsed.userModel) userModel=parsed.userModel;
+        } else if(parsed.entries){ data.entries=parsed.entries; if(parsed.weekly) data.weekly=parsed.weekly; }
+        else { alert("Неверный формат."); return; }
+        saveData(); saveModel(); goTo("home"); alert("Импорт завершён.");
+      } catch(err){ alert("Ошибка файла."); }
+    };
+    reader.readAsText(file);
+  };
+  document.body.appendChild(input); input.click(); document.body.removeChild(input);
+}
+
+window.goTo=goTo; window.onSlider=onSlider; window.toggleTag=toggleTag;
+window.saveCheckin=saveCheckin; window.saveWeekly=saveWeekly;
+window.setFeedback=setFeedback; window.applyFeedback=applyFeedback;
+window.exportData=exportData; window.importData=importData; window.runAnalysis=runAnalysis;
+window.switchModelTab=switchModelTab; window.updateSettingsUI=updateSettingsUI;
+window.saveSettings=saveSettings; window.resetModel=resetModel; window.resetAll=resetAll;
+
+data=loadData(); userModel=loadModel(); render();
+</script>
+</body>
+</html>
