@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Паттерны">
+<meta name="theme-color" content="#0F0F0F">
+<link rel="manifest" href="/tracker/manifest.json">
+<link rel="apple-touch-icon" href="/tracker/icon.svg">
 <title>Паттерны</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -59,8 +62,8 @@ input[type=number] { width: 100%; padding: 11px; border-radius: 8px; border: 1px
 input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
 textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2A2A2A; background: #1A1A1A; color: #E8E8E8; font-size: 14px; font-family: -apple-system, sans-serif; resize: none; outline: none; line-height: 1.5; }
 textarea:focus { border-color: #3B82F6; }
-input[type=text], input[type=password] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2A2A2A; background: #1A1A1A; color: #E8E8E8; font-size: 14px; outline: none; }
-input[type=text]:focus, input[type=password]:focus { border-color: #3B82F6; }
+input[type=password] { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #2A2A2A; background: #1A1A1A; color: #E8E8E8; font-size: 14px; outline: none; }
+input[type=password]:focus { border-color: #3B82F6; }
 .analysis-box { background: #1A1A1A; border-radius: 12px; padding: 20px; font-size: 14px; line-height: 1.75; color: #C8C8C8; white-space: pre-wrap; word-break: break-word; margin-bottom: 16px; }
 .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; gap: 20px; }
 .spinner { font-size: 28px; color: #3B82F6; display: inline-block; animation: spin 1s linear infinite; }
@@ -69,23 +72,21 @@ input[type=text]:focus, input[type=password]:focus { border-color: #3B82F6; }
 .chart-wrap { margin-top: 12px; }
 .feedback-row { display: flex; gap: 8px; margin-bottom: 10px; }
 .divider { height: 1px; background: #1A1A1A; margin: 20px 0; }
-
-/* Strategy checkboxes */
 .strat-block { background: #111; border: 1px solid #2A2A2A; border-radius: 12px; padding: 16px; margin-bottom: 22px; }
-.strat-title { font-size: 13px; font-weight: 600; color: #E8E8E8; margin-bottom: 4px; }
+.strat-title { font-size: 13px; font-weight: 600; color: #E8E8E8; margin-bottom: 2px; }
 .strat-subtitle { font-size: 10px; color: #444; margin-bottom: 14px; }
-.strat-score { font-size: 22px; font-weight: 700; float: right; margin-top: -36px; }
+.strat-score-display { font-size: 22px; font-weight: 700; float: right; margin-top: -34px; }
 .strat-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; cursor: pointer; }
 .strat-item:last-child { margin-bottom: 0; }
-.strat-check { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #2A2A2A; background: transparent; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; margin-top: 1px; }
-.strat-check.on { border-color: #3B82F6; background: #3B82F6; }
-.strat-check-mark { color: #fff; font-size: 14px; font-weight: 700; display: none; }
-.strat-check.on .strat-check-mark { display: block; }
+.strat-check { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #2A2A2A; background: transparent; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.strat-check-on { border-color: #3B82F6; background: #3B82F6; }
 .strat-label { font-size: 12px; color: #888; line-height: 1.5; flex: 1; }
-.strat-label strong { color: #C8C8C8; display: block; margin-bottom: 2px; font-size: 13px; }
-.strat-score-bar { display: flex; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #1A1A1A; }
-.score-dot { flex: 1; height: 4px; border-radius: 2px; background: #2A2A2A; transition: background 0.2s; }
-.score-dot.on { background: #3B82F6; }
+.strat-label-title { color: #C8C8C8; display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; }
+.strat-bar { display: flex; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #1A1A1A; }
+.strat-dot { flex: 1; height: 4px; border-radius: 2px; background: #2A2A2A; }
+.strat-dot-on { background: #3B82F6; }
+.export-area { font-size: 11px; font-family: monospace; color: #3B82F6; }
+.import-area { font-size: 11px; font-family: monospace; }
 </style>
 </head>
 <body>
@@ -95,20 +96,20 @@ var SK = "pt_v5";
 var SK_MODEL = "pt_model_v2";
 
 var DAILY = [
-  { id:"irritation",   label:"Раздражение",          low:"спокоен",        high:"взрываюсь",       inv:true,  mid:false },
-  { id:"cognition",    label:"Познание / новизна",   low:"день-копия",     high:"инсайт",          inv:false, mid:false },
-  { id:"anticipation", label:"Предвкушение",         low:"плоско",         high:"живое ожидание",  inv:false, mid:false },
-  { id:"clarity",      label:"Ясность ума",          low:"туман",          high:"кристально",      inv:false, mid:false },
-  { id:"energy",       label:"Энергия дня",          low:"выжат",          high:"наполнен",        inv:false, mid:false },
-  { id:"social",       label:"Социальный баланс",    low:"одиночество",    high:"истощён людьми",  inv:false, mid:true  },
-  { id:"relations",    label:"Качество отношений",   low:"напряжение",     high:"гармония",        inv:false, mid:false },
-  { id:"physical",     label:"Физическая активность",low:"ноль",           high:"полная нагрузка", inv:false, mid:false }
+  { id:"irritation",   label:"Раздражение",          low:"спокоен",        high:"взрываюсь",       inv:1, mid:0 },
+  { id:"cognition",    label:"Познание / новизна",   low:"день-копия",     high:"инсайт",          inv:0, mid:0 },
+  { id:"anticipation", label:"Предвкушение",         low:"плоско",         high:"живое ожидание",  inv:0, mid:0 },
+  { id:"clarity",      label:"Ясность ума",          low:"туман",          high:"кристально",      inv:0, mid:0 },
+  { id:"energy",       label:"Энергия дня",          low:"выжат",          high:"наполнен",        inv:0, mid:0 },
+  { id:"social",       label:"Социальный баланс",    low:"одиночество",    high:"истощён людьми",  inv:0, mid:1 },
+  { id:"relations",    label:"Качество отношений",   low:"напряжение",     high:"гармония",        inv:0, mid:0 },
+  { id:"physical",     label:"Физическая активность",low:"ноль",           high:"полная нагрузка", inv:0, mid:0 }
 ];
 
 var STRAT = [
-  { id:"strategy_a", key:"А", label:"Вектор", desc:"Сделал хотя бы одно действие или принял решение которое двигает к горизонту — прямо или косвенно." },
-  { id:"strategy_b", key:"Б", label:"Навигация", desc:"Узнал что-то что уточняет или меняет мою карту — про рынок, про себя, про среду." },
-  { id:"strategy_c", key:"В", label:"Защита", desc:"Не слил день в реактивность которая не ведёт никуда." }
+  { id:"strategy_a", key:"А", label:"Вектор",    desc:"Сделал хотя бы одно действие или решение двигающее к горизонту." },
+  { id:"strategy_b", key:"Б", label:"Навигация", desc:"Узнал что-то что уточняет или меняет мою карту." },
+  { id:"strategy_c", key:"В", label:"Защита",    desc:"Не слил день в реактивность которая не ведёт никуда." }
 ];
 
 var TAGS = [
@@ -129,7 +130,6 @@ var WEEKLY = [
   { id:"w_mean", label:"Смысловая наполненность",   low:"пусто",                    high:"насыщенно" }
 ];
 
-// ── state ──
 var screen = "home";
 var data = { entries: [], weekly: [] };
 var userModel = { findings: [], hypotheses: [], lastAnalysis: null, analysisCount: 0 };
@@ -143,7 +143,6 @@ var fWeight = "";
 var fWaist = "";
 var pendingFeedback = [];
 
-// ── storage ──
 function loadData() {
   try { var r = localStorage.getItem(SK); return r ? JSON.parse(r) : { entries: [], weekly: [] }; }
   catch(e) { return { entries: [], weekly: [] }; }
@@ -155,21 +154,16 @@ function loadModel() {
 }
 function saveModel() { try { localStorage.setItem(SK_MODEL, JSON.stringify(userModel)); } catch(e) {} }
 function getApiKey() { try { return localStorage.getItem("pt_apikey") || ""; } catch(e) { return ""; } }
-function setApiKey(k) { try { localStorage.setItem("pt_apikey", k); } catch(e) {} }
+function saveApiKey(k) { try { localStorage.setItem("pt_apikey", k); } catch(e) {} }
 
-// ── helpers ──
 function todayStr() {
   var d = new Date();
   return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate());
 }
 function p2(n) { return n < 10 ? "0"+n : ""+n; }
-function daysAgo(n) {
-  var d = new Date(); d.setDate(d.getDate()-n);
-  return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate());
-}
-function formatDate() {
-  return new Date().toLocaleDateString("ru-RU", { weekday:"long", day:"numeric", month:"long" });
-}
+function daysAgo(n) { var d = new Date(); d.setDate(d.getDate()-n); return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()); }
+function formatDate() { return new Date().toLocaleDateString("ru-RU", { weekday:"long", day:"numeric", month:"long" }); }
+
 function mColor(val, inv) {
   var pct = inv ? (val-1)/9 : 1-(val-1)/9;
   if (pct < 0.33) return "#3B82F6";
@@ -178,15 +172,16 @@ function mColor(val, inv) {
 }
 function sliderBg(val, inv) {
   var pct = ((val-1)/9)*100;
-  return "linear-gradient(to right," + mColor(val,inv) + " " + pct + "%,#2A2A2A " + pct + "%)";
+  return "linear-gradient(to right,"+mColor(val,inv)+" "+pct+"%,#2A2A2A "+pct+"%)";
 }
 function stratScore(s) {
+  if (!s) return 0;
   return (s.strategy_a?1:0)+(s.strategy_b?1:0)+(s.strategy_c?1:0);
 }
-function stratColor(score) {
-  if (score === 3) return "#3B82F6";
-  if (score === 2) return "#F59E0B";
-  if (score === 1) return "#EF4444";
+function stratColor(n) {
+  if (n===3) return "#3B82F6";
+  if (n===2) return "#F59E0B";
+  if (n===1) return "#EF4444";
   return "#555";
 }
 function todayEntry() {
@@ -206,576 +201,300 @@ function calcStreak() {
 function daysToSunday() { var d=new Date().getDay(); return d===0?0:7-d; }
 function pluralDays(n) { if(n===1) return "день"; if(n>=2&&n<=4) return "дня"; return "дней"; }
 function el(id) { return document.getElementById(id); }
-function esc(s) {
-  return (""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-}
+function esc(s) { return (""+s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
-// ── statistics ──
-function mean(arr) {
-  if (!arr.length) return 0;
-  var s=0; for(var i=0;i<arr.length;i++) s+=arr[i]; return s/arr.length;
-}
-function pearson(xs, ys) {
+function mean(arr) { if(!arr.length) return 0; var s=0; for(var i=0;i<arr.length;i++) s+=arr[i]; return s/arr.length; }
+function pearson(xs,ys) {
   var n=xs.length; if(n<3) return 0;
-  var mx=mean(xs), my=mean(ys), num=0, dx=0, dy=0;
-  for(var i=0;i<n;i++) { var a=xs[i]-mx, b=ys[i]-my; num+=a*b; dx+=a*a; dy+=b*b; }
-  var denom=Math.sqrt(dx*dy); return denom===0?0:num/denom;
+  var mx=mean(xs),my=mean(ys),num=0,dx=0,dy=0;
+  for(var i=0;i<n;i++){var a=xs[i]-mx,b=ys[i]-my;num+=a*b;dx+=a*a;dy+=b*b;}
+  var d=Math.sqrt(dx*dy); return d===0?0:num/d;
 }
-function lagCorr(entries, keyA, keyB, lag) {
-  var xs=[], ys=[];
-  for(var i=lag;i<entries.length;i++) {
-    var va, vb;
-    if(keyA==="strategy_score") va=entries[i-lag].strat?stratScore(entries[i-lag].strat):undefined;
-    else va=entries[i-lag].metrics&&entries[i-lag].metrics[keyA];
-    if(keyB==="strategy_score") vb=entries[i].strat?stratScore(entries[i].strat):undefined;
-    else vb=entries[i].metrics&&entries[i].metrics[keyB];
-    if(va!==undefined&&vb!==undefined){xs.push(va);ys.push(vb);}
-  }
+function getVal(e, key) {
+  if (key==="strategy_score") return e.strat?stratScore(e.strat):undefined;
+  if (key==="strategy_a") return e.strat?(e.strat.strategy_a?1:0):undefined;
+  if (key==="strategy_b") return e.strat?(e.strat.strategy_b?1:0):undefined;
+  if (key==="strategy_c") return e.strat?(e.strat.strategy_c?1:0):undefined;
+  return e.metrics?e.metrics[key]:undefined;
+}
+function corrPair(entries, ka, kb) {
+  var xs=[],ys=[];
+  for(var i=0;i<entries.length;i++){var a=getVal(entries[i],ka),b=getVal(entries[i],kb);if(a!==undefined&&b!==undefined){xs.push(a);ys.push(b);}}
+  return pearson(xs,ys);
+}
+function lagCorr(entries, ka, kb, lag) {
+  var xs=[],ys=[];
+  for(var i=lag;i<entries.length;i++){var a=getVal(entries[i-lag],ka),b=getVal(entries[i],kb);if(a!==undefined&&b!==undefined){xs.push(a);ys.push(b);}}
   return pearson(xs,ys);
 }
 function stdDev(arr) {
   if(arr.length<2) return 0;
-  var m=mean(arr), s=0;
+  var m=mean(arr),s=0;
   for(var i=0;i<arr.length;i++) s+=(arr[i]-m)*(arr[i]-m);
   return Math.sqrt(s/(arr.length-1));
 }
+
 function buildStats(entries) {
   if(entries.length<3) return "";
-  var metricKeys=["irritation","cognition","anticipation","clarity","energy","social","relations","physical"];
-  var lines=[];
-
-  // means and std devs for sliders
-  var statsLine="Средние значения (стд.откл.):";
-  for(var k=0;k<metricKeys.length;k++) {
-    var vals=[];
-    for(var i=0;i<entries.length;i++) { var v=entries[i].metrics&&entries[i].metrics[metricKeys[k]]; if(v!==undefined) vals.push(v); }
-    if(vals.length) statsLine+="\n  "+metricKeys[k]+": "+mean(vals).toFixed(2)+" (sd="+stdDev(vals).toFixed(2)+")";
+  var out=[];
+  var mkeys=["irritation","cognition","anticipation","clarity","energy","social","relations","physical"];
+  var line="Средние (стд.откл.):";
+  for(var k=0;k<mkeys.length;k++){var vals=[];for(var i=0;i<entries.length;i++){var v=getVal(entries[i],mkeys[k]);if(v!==undefined)vals.push(v);}if(vals.length)line+="\n  "+mkeys[k]+": "+mean(vals).toFixed(2)+" sd="+stdDev(vals).toFixed(2);}
+  var sa=[],sb=[],sc=[],ss=[];
+  for(var i=0;i<entries.length;i++){if(entries[i].strat){sa.push(entries[i].strat.strategy_a?1:0);sb.push(entries[i].strat.strategy_b?1:0);sc.push(entries[i].strat.strategy_c?1:0);ss.push(stratScore(entries[i].strat));}}
+  if(ss.length){line+="\n  strategy_a(Вектор): "+Math.round(mean(sa)*100)+"%";line+="\n  strategy_b(Навигация): "+Math.round(mean(sb)*100)+"%";line+="\n  strategy_c(Защита): "+Math.round(mean(sc)*100)+"%";line+="\n  strategy_score: "+mean(ss).toFixed(2)+" sd="+stdDev(ss).toFixed(2);}
+  out.push(line);
+  var cline="Корреляции:";
+  var cpairs=[["strategy_score","irritation","стратегия->раздражение"],["strategy_a","irritation","Вектор->раздражение"],["strategy_b","cognition","Навигация->познание"],["strategy_c","irritation","Защита->раздражение"],["cognition","irritation","познание->раздражение"],["physical","clarity","физ->ясность"],["physical","energy","физ->энергия"],["social","energy","соц->энергия"],["strategy_score","relations","стратегия->отношения"]];
+  for(var p=0;p<cpairs.length;p++) cline+="\n  "+cpairs[p][2]+": r="+corrPair(entries,cpairs[p][0],cpairs[p][1]).toFixed(2);
+  out.push(cline);
+  var lline="Лаги (lag1/lag2/lag3):";
+  var lpairs=[["strategy_score","irritation"],["strategy_c","irritation"],["physical","energy"],["irritation","relations"]];
+  for(var lp=0;lp<lpairs.length;lp++) lline+="\n  "+lpairs[lp][0]+"->"+lpairs[lp][1]+": "+lagCorr(entries,lpairs[lp][0],lpairs[lp][1],1).toFixed(2)+"/"+lagCorr(entries,lpairs[lp][0],lpairs[lp][1],2).toFixed(2)+"/"+lagCorr(entries,lpairs[lp][0],lpairs[lp][1],3).toFixed(2);
+  out.push(lline);
+  if(entries.length>=14){
+    var tline="Тренды (7 vs предыд.7):";
+    var tkeys=mkeys.concat(["strategy_score"]);
+    for(var k=0;k<tkeys.length;k++){var prev=[],last=[];for(var i=entries.length-14;i<entries.length-7;i++){var v=getVal(entries[i],tkeys[k]);if(v!==undefined)prev.push(v);}for(var i=entries.length-7;i<entries.length;i++){var v=getVal(entries[i],tkeys[k]);if(v!==undefined)last.push(v);}if(prev.length&&last.length){var d=mean(last)-mean(prev);if(Math.abs(d)>0.3)tline+="\n  "+tkeys[k]+": "+(d>0?"+":"")+d.toFixed(2);}}
+    out.push(tline);
   }
-  // strategy stats
-  var saVals=[],sbVals=[],scVals=[],ssVals=[];
-  for(var i=0;i<entries.length;i++) {
-    if(entries[i].strat) {
-      saVals.push(entries[i].strat.strategy_a?1:0);
-      sbVals.push(entries[i].strat.strategy_b?1:0);
-      scVals.push(entries[i].strat.strategy_c?1:0);
-      ssVals.push(stratScore(entries[i].strat));
-    }
-  }
-  if(ssVals.length) {
-    statsLine+="\n  strategy_a (Вектор): "+mean(saVals).toFixed(2)+" (выполнен в "+Math.round(mean(saVals)*100)+"% дней)";
-    statsLine+="\n  strategy_b (Навигация): "+mean(sbVals).toFixed(2)+" ("+Math.round(mean(sbVals)*100)+"%)";
-    statsLine+="\n  strategy_c (Защита): "+mean(scVals).toFixed(2)+" ("+Math.round(mean(scVals)*100)+"%)";
-    statsLine+="\n  strategy_score (0-3): "+mean(ssVals).toFixed(2)+" (sd="+stdDev(ssVals).toFixed(2)+")";
-  }
-  lines.push(statsLine);
-
-  // correlations
-  var corrLine="Корреляции (Пирсон):";
-  var pairs=[
-    ["strategy_score","irritation","стратегия->раздражение"],
-    ["strategy_a","irritation","Вектор->раздражение"],
-    ["strategy_b","cognition","Навигация->познание"],
-    ["strategy_c","irritation","Защита->раздражение"],
-    ["cognition","irritation","познание->раздражение"],
-    ["physical","clarity","физ.->ясность"],
-    ["physical","energy","физ.->энергия"],
-    ["social","energy","соц.баланс->энергия"],
-    ["strategy_score","relations","стратегия->отношения"],
-    ["energy","cognition","энергия->познание"]
-  ];
-  for(var p=0;p<pairs.length;p++) {
-    var xs=[],ys=[];
-    for(var i=0;i<entries.length;i++) {
-      var va,vb;
-      if(pairs[p][0]==="strategy_score") va=entries[i].strat?stratScore(entries[i].strat):undefined;
-      else if(pairs[p][0].indexOf("strategy_")===0) va=entries[i].strat?(entries[i].strat[pairs[p][0]]?1:0):undefined;
-      else va=entries[i].metrics&&entries[i].metrics[pairs[p][0]];
-      if(pairs[p][1]==="strategy_score") vb=entries[i].strat?stratScore(entries[i].strat):undefined;
-      else vb=entries[i].metrics&&entries[i].metrics[pairs[p][1]];
-      if(va!==undefined&&vb!==undefined){xs.push(va);ys.push(vb);}
-    }
-    var r=pearson(xs,ys);
-    corrLine+="\n  "+pairs[p][2]+": r="+r.toFixed(2);
-  }
-  lines.push(corrLine);
-
-  // lag correlations lag 1,2,3
-  var lagLine="Лаговые корреляции (вчера->сегодня, lag 1/2/3):";
-  var lagPairs=[
-    ["strategy_score","irritation"],["strategy_c","irritation"],
-    ["physical","clarity"],["physical","energy"],["irritation","relations"]
-  ];
-  for(var lp=0;lp<lagPairs.length;lp++) {
-    var r1=lagCorr(entries,lagPairs[lp][0],lagPairs[lp][1],1);
-    var r2=lagCorr(entries,lagPairs[lp][0],lagPairs[lp][1],2);
-    var r3=lagCorr(entries,lagPairs[lp][0],lagPairs[lp][1],3);
-    lagLine+="\n  "+lagPairs[lp][0]+"->"+lagPairs[lp][1]+": lag1="+r1.toFixed(2)+" lag2="+r2.toFixed(2)+" lag3="+r3.toFixed(2);
-  }
-  lines.push(lagLine);
-
-  // trends
-  if(entries.length>=14) {
-    var trendLine="Тренды (последние 7 vs предыдущие 7):";
-    var allKeys=metricKeys.concat(["strategy_score"]);
-    for(var k=0;k<allKeys.length;k++) {
-      var prev=[],last=[];
-      for(var i=entries.length-14;i<entries.length-7;i++) {
-        var v;
-        if(allKeys[k]==="strategy_score") v=entries[i].strat?stratScore(entries[i].strat):undefined;
-        else v=entries[i].metrics&&entries[i].metrics[allKeys[k]];
-        if(v!==undefined) prev.push(v);
-      }
-      for(var i=entries.length-7;i<entries.length;i++) {
-        var v;
-        if(allKeys[k]==="strategy_score") v=entries[i].strat?stratScore(entries[i].strat):undefined;
-        else v=entries[i].metrics&&entries[i].metrics[allKeys[k]];
-        if(v!==undefined) last.push(v);
-      }
-      if(prev.length&&last.length) {
-        var delta=mean(last)-mean(prev);
-        if(Math.abs(delta)>0.3) trendLine+="\n  "+allKeys[k]+": "+(delta>0?"+":"")+delta.toFixed(2);
-      }
-    }
-    lines.push(trendLine);
-  }
-
-  // strategy breakdown
-  if(ssVals.length>=7) {
-    var stratLine="Анализ стратегических компонентов:";
-    var strat2plus=0;
-    for(var i=0;i<ssVals.length;i++) { if(ssVals[i]>=2) strat2plus++; }
-    stratLine+="\n  Стратегичных дней (2+ из 3): "+strat2plus+" из "+ssVals.length+" ("+Math.round(strat2plus/ssVals.length*100)+"%)";
-    // which component fails most
-    var fails=[(1-mean(saVals)),(1-mean(sbVals)),(1-mean(scVals))];
-    var failNames=["Вектор","Навигация","Защита"];
-    var maxFail=0;
-    for(var i=1;i<3;i++) { if(fails[i]>fails[maxFail]) maxFail=i; }
-    stratLine+="\n  Самый провальный компонент: "+failNames[maxFail]+" (не выполнен в "+Math.round(fails[maxFail]*100)+"% дней)";
-    lines.push(stratLine);
-  }
-
-  // extreme days
-  var extremeCount=0;
-  for(var i=0;i<entries.length;i++) {
-    var ir=entries[i].metrics&&entries[i].metrics["irritation"];
-    var ss=entries[i].strat?stratScore(entries[i].strat):undefined;
-    if((ir&&ir>=8)||(ss!==undefined&&ss===0)) extremeCount++;
-  }
-  lines.push("Экстремальные дни (раздражение>=8 или стратегия=0/3): "+extremeCount+" из "+entries.length+" ("+Math.round(extremeCount/entries.length*100)+"%)");
-
-  return lines.join("\n\n");
+  if(ss.length>=7){var s2=0;for(var i=0;i<ss.length;i++){if(ss[i]>=2)s2++;}out.push("Стратегичных дней (2+/3): "+s2+"/"+ss.length+" ("+Math.round(s2/ss.length*100)+"%)");}
+  return out.join("\n\n");
 }
 
-// ── AI ──
 function callAI(prompt, cb) {
   var key=getApiKey();
-  if(!key) { cb("Нет API-ключа. Зайди в Настройки."); return; }
-  fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: { "Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true" },
-    body: JSON.stringify({ model:"claude-sonnet-4-6", max_tokens:1500, messages:[{ role:"user", content:prompt }] })
-  })
-  .then(function(r){return r.json();})
-  .then(function(d) {
-    var text="";
-    if(d.content){for(var i=0;i<d.content.length;i++){if(d.content[i].type==="text"){text=d.content[i].text;break;}}}
-    cb(text||"Пустой ответ.");
-  })
-  .catch(function(err){cb("Ошибка: "+err.message);});
+  if(!key){cb("Нет API-ключа. Зайди в Настройки.");return;}
+  fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-sonnet-4-6",max_tokens:1500,messages:[{role:"user",content:prompt}]})
+  }).then(function(r){return r.json();}).then(function(d){
+    var t="";if(d.content){for(var i=0;i<d.content.length;i++){if(d.content[i].type==="text"){t=d.content[i].text;break;}}}
+    cb(t||"Пустой ответ.");
+  }).catch(function(err){cb("Ошибка: "+err.message);});
 }
 
-function buildModelContext() {
+function buildModelCtx() {
   if(!userModel.findings.length&&!userModel.hypotheses.length) return "";
-  var lines="НАКОПЛЕННАЯ МОДЕЛЬ (анализ #"+userModel.analysisCount+"):";
-  if(userModel.findings.length) {
-    lines+="\nПодтверждённые паттерны:";
-    for(var i=0;i<userModel.findings.length;i++) lines+="\n  - "+userModel.findings[i].text+" ["+userModel.findings[i].confidence+"%]";
-  }
-  if(userModel.hypotheses.length) {
-    lines+="\nГипотезы:";
-    for(var i=0;i<userModel.hypotheses.length;i++) lines+="\n  - "+userModel.hypotheses[i].text+" ["+userModel.hypotheses[i].confidence+"%]";
-  }
-  return lines;
+  var s="МОДЕЛЬ (анализ #"+userModel.analysisCount+"):";
+  if(userModel.findings.length){s+="\nПаттерны:";for(var i=0;i<userModel.findings.length;i++)s+="\n  - "+userModel.findings[i].text+" ["+userModel.findings[i].confidence+"%]";}
+  if(userModel.hypotheses.length){s+="\nГипотезы:";for(var i=0;i<userModel.hypotheses.length;i++)s+="\n  - "+userModel.hypotheses[i].text+" ["+userModel.hypotheses[i].confidence+"%]";}
+  return s;
 }
 
 function buildDataLines(entries) {
-  var lines="";
-  for(var i=0;i<entries.length;i++) {
-    var e=entries[i];
-    var mVals="";
-    for(var j=0;j<DAILY.length;j++) mVals+=DAILY[j].id+":"+(e.metrics?(e.metrics[DAILY[j].id]||0):0)+" ";
+  var s="";
+  for(var i=0;i<entries.length;i++){
+    var e=entries[i],mv="";
+    for(var j=0;j<DAILY.length;j++) mv+=DAILY[j].id+":"+(e.metrics?(e.metrics[DAILY[j].id]||0):0)+" ";
     var ss=e.strat?stratScore(e.strat):0;
-    var sVals="strat_a:"+(e.strat?(e.strat.strategy_a?1:0):0)+" strat_b:"+(e.strat?(e.strat.strategy_b?1:0):0)+" strat_c:"+(e.strat?(e.strat.strategy_c?1:0):0)+" strat_score:"+ss;
-    var tagIds=e.tags?e.tags.join(","):"—";
-    lines+=e.date+" "+mVals+sVals+" tags:"+tagIds+(e.note?" note:\""+e.note.slice(0,50)+"\"":"")+"\n";
+    s+=e.date+" "+mv+"sa:"+(e.strat?(e.strat.strategy_a?1:0):0)+" sb:"+(e.strat?(e.strat.strategy_b?1:0):0)+" sc:"+(e.strat?(e.strat.strategy_c?1:0):0)+" ss:"+ss+" tags:"+(e.tags?e.tags.join(","):"—")+(e.note?" note:\""+e.note.slice(0,50)+"\"":"")+"\n";
   }
-  return lines;
+  return s;
 }
 
 function buildWeeklyPrompt() {
-  var last7=data.entries.slice(-7);
-  var stats=buildStats(data.entries);
-  var modelCtx=buildModelContext();
-  return "Ты аналитик поведенческих паттернов. Тон: прямой, без похвал. Называй вещи своими именами.\n\n"+
-    (modelCtx?modelCtx+"\n\n":"")+
-    "ДАННЫЕ за последние 7 дней:\n"+buildDataLines(last7)+"\n"+
-    "Стратегичность: три бинарных компонента.\n"+
-    "  strat_a=Вектор (действие к горизонту)\n"+
-    "  strat_b=Навигация (узнал что-то важное)\n"+
-    "  strat_c=Защита (не слил в реактивность)\n"+
-    "  strat_score=сумма 0-3. Стратегичный день = 2+\n\n"+
-    (stats?"СТАТИСТИКА:\n"+stats+"\n\n":"")+
-    "ЗАДАЧА — еженедельный разбор (3-5 абзацев):\n"+
-    "1. Что реально происходило.\n"+
-    "2. Какие компоненты стратегии проваливались чаще и почему.\n"+
-    "3. Корреляции из статистики — что на что влияло.\n"+
-    "4. Один конкретный вывод: что изменить на следующей неделе.\n"+
-    (modelCtx?"5. Подтвердились ли известные паттерны?\n":"")+
-    "Без вступлений.\n\n"+
-    "В КОНЦЕ строка ---MODEL--- и JSON:\n"+
-    "{\"findings\":[{\"text\":\"...\",\"confidence\":85}],\"hypotheses\":[{\"text\":\"...\",\"confidence\":45}]}";
+  var ctx=buildModelCtx(),stats=buildStats(data.entries);
+  return "Аналитик поведенческих паттернов. Тон: прямой, без похвал.\n\n"+(ctx?ctx+"\n\n":"")+"ДАННЫЕ (последние 7 дней):\n"+buildDataLines(data.entries.slice(-7))+"\nsa=Вектор sb=Навигация sc=Защита ss=сумма(0-3). Стратегичный день=2+\n\n"+(stats?"СТАТИСТИКА:\n"+stats+"\n\n":"")+"ЗАДАЧА (3-5 абзацев):\n1. Что реально происходило.\n2. Какие компоненты стратегии проваливались.\n3. Корреляции из статистики.\n4. Один вывод: что изменить на следующей неделе.\n"+(ctx?"5. Подтвердились ли паттерны?\n":"")+"Без вступлений.\n\n---MODEL---\n{\"findings\":[{\"text\":\"...\",\"confidence\":85}],\"hypotheses\":[{\"text\":\"...\",\"confidence\":45}]}";
 }
 
 function buildPatternsPrompt() {
-  var stats=buildStats(data.entries);
-  var modelCtx=buildModelContext();
-  return "Ты аналитик поведенческих паттернов. Тон: жёсткий, прямой. Не хвали.\n\n"+
-    (modelCtx?modelCtx+"\n\n":"")+
-    "ДАННЫЕ ("+data.entries.length+" дней):\n"+buildDataLines(data.entries)+"\n"+
-    "Стратегичность: strat_a=Вектор, strat_b=Навигация, strat_c=Защита (каждый 0/1). strat_score=сумма.\n\n"+
-    (stats?"СТАТИСТИКА:\n"+stats+"\n\n":"")+
-    "Контекст: мужчина 50 лет, интроверт, финансово независим, инвестор. Раздражение — перекрёстный валидатор: растёт при потере фокуса и провале Защиты.\n\n"+
-    "ЗАДАЧА (5-8 абзацев):\n"+
-    "1. Циклы и временные паттерны.\n"+
-    "2. Цепочки с лагом — A тянет B через N дней. Используй лаговые корреляции.\n"+
-    "3. Какой компонент стратегии самый слабый и что за ним стоит.\n"+
-    "4. Слепые пятна.\n"+
-    "5. Стеклянные стены — где стабильно низко без динамики.\n"+
-    "6. Жёсткий итог: главная структурная проблема.\n"+
-    (modelCtx?"7. Что изменилось vs предыдущая модель?\n":"")+
-    "Без вступлений. Начни с острого.\n\n"+
-    "В КОНЦЕ строка ---MODEL--- и JSON:\n"+
-    "{\"findings\":[{\"text\":\"...\",\"confidence\":85}],\"hypotheses\":[{\"text\":\"...\",\"confidence\":45}]}";
+  var ctx=buildModelCtx(),stats=buildStats(data.entries);
+  return "Аналитик поведенческих паттернов. Тон: жёсткий, прямой. Не хвали.\n\n"+(ctx?ctx+"\n\n":"")+"ДАННЫЕ ("+data.entries.length+" дней):\n"+buildDataLines(data.entries)+"\nsa=Вектор sb=Навигация sc=Защита ss=сумма.\n\n"+(stats?"СТАТИСТИКА:\n"+stats+"\n\n":"")+"Контекст: мужчина 50 лет, интроверт, финансово независим. Раздражение растёт при потере фокуса и провале Защиты.\n\nЗАДАЧА (5-8 абзацев):\n1. Циклы.\n2. Цепочки с лагом.\n3. Слабый компонент стратегии.\n4. Слепые пятна.\n5. Стеклянные стены.\n6. Жёсткий итог.\n"+(ctx?"7. Что изменилось vs предыдущая модель?\n":"")+"Без вступлений.\n\n---MODEL---\n{\"findings\":[{\"text\":\"...\",\"confidence\":85}],\"hypotheses\":[{\"text\":\"...\",\"confidence\":45}]}";
 }
 
-function parseModelFromResponse(raw) {
+function parseAIResponse(raw) {
   var parts=raw.split("---MODEL---");
-  if(parts.length<2) return { text:raw, model:null };
-  var text=parts[0].trim();
-  try { return { text:text, model:JSON.parse(parts[1].trim()) }; }
-  catch(e) { return { text:text, model:null }; }
+  if(parts.length<2) return {text:raw,model:null};
+  try{return {text:parts[0].trim(),model:JSON.parse(parts[1].trim())};}
+  catch(e){return {text:parts[0].trim(),model:null};}
 }
 
-function mergeModel(newModel) {
-  if(!newModel) return;
+function mergeModel(nm) {
+  if(!nm) return;
   userModel.analysisCount++;
-  function merge(newItems, target, threshold) {
-    for(var i=0;i<newItems.length;i++) {
-      var nf=newItems[i], found=false;
-      for(var j=0;j<target.length;j++) {
-        if(target[j].text.slice(0,40)===nf.text.slice(0,40)) {
-          target[j].confidence=Math.min(99,Math.round((target[j].confidence+nf.confidence)/2+5));
-          found=true; break;
-        }
-      }
-      if(!found&&nf.confidence>=threshold) target.push({ text:nf.text, confidence:nf.confidence });
+  function merge(items, target, minConf) {
+    for(var i=0;i<items.length;i++){
+      var nf=items[i],found=false;
+      for(var j=0;j<target.length;j++){if(target[j].text.slice(0,40)===nf.text.slice(0,40)){target[j].confidence=Math.min(99,Math.round((target[j].confidence+nf.confidence)/2+5));found=true;break;}}
+      if(!found&&nf.confidence>=minConf) target.push({text:nf.text,confidence:nf.confidence});
     }
   }
-  merge(newModel.findings||[],userModel.findings,70);
-  // hypotheses: promote to findings if confidence>=70 after merge
-  var newHypos=[];
-  for(var i=0;i<(newModel.hypotheses||[]).length;i++) {
-    var nh=newModel.hypotheses[i], found=false;
-    for(var j=0;j<userModel.hypotheses.length;j++) {
-      if(userModel.hypotheses[j].text.slice(0,40)===nh.text.slice(0,40)) {
+  merge(nm.findings||[],userModel.findings,70);
+  var newH=nm.hypotheses||[];
+  for(var i=0;i<newH.length;i++){
+    var nh=newH[i],found=false;
+    for(var j=0;j<userModel.hypotheses.length;j++){
+      if(userModel.hypotheses[j].text.slice(0,40)===nh.text.slice(0,40)){
         var nc=Math.round((userModel.hypotheses[j].confidence+nh.confidence)/2);
-        if(nc>=70) { userModel.findings.push({ text:userModel.hypotheses[j].text, confidence:nc }); userModel.hypotheses.splice(j,1); }
-        else { userModel.hypotheses[j].confidence=nc; }
-        found=true; break;
+        if(nc>=70){userModel.findings.push({text:userModel.hypotheses[j].text,confidence:nc});userModel.hypotheses.splice(j,1);}
+        else userModel.hypotheses[j].confidence=nc;
+        found=true;break;
       }
     }
-    if(!found) userModel.hypotheses.push({ text:nh.text, confidence:nh.confidence });
+    if(!found) userModel.hypotheses.push({text:nh.text,confidence:nh.confidence});
   }
   userModel.lastAnalysis=todayStr();
   saveModel();
 }
 
 function runAnalysis(type) {
-  if(!getApiKey()) { goTo("settings"); return; }
-  loadingType=type; screen="loading"; render();
-  var prompt=type==="weekly"?buildWeeklyPrompt():buildPatternsPrompt();
-  callAI(prompt,function(raw) {
-    var parsed=parseModelFromResponse(raw);
-    analysisText=parsed.text;
+  if(!getApiKey()){goTo("settings");return;}
+  loadingType=type;screen="loading";render();
+  callAI(type==="weekly"?buildWeeklyPrompt():buildPatternsPrompt(),function(raw){
+    var p=parseAIResponse(raw);
+    analysisText=p.text;
     pendingFeedback=[];
-    if(parsed.model) {
-      mergeModel(parsed.model);
-      var allItems=(parsed.model.findings||[]).concat(parsed.model.hypotheses||[]);
-      for(var i=0;i<allItems.length&&i<5;i++) pendingFeedback.push({ text:allItems[i].text, conf:allItems[i].confidence, verdict:null });
+    if(p.model){
+      mergeModel(p.model);
+      var all=(p.model.findings||[]).concat(p.model.hypotheses||[]);
+      for(var i=0;i<all.length&&i<5;i++) pendingFeedback.push({text:all[i].text,conf:all[i].confidence,verdict:null});
     }
-    loadingType=null; screen="analysis"; render();
+    loadingType=null;screen="analysis";render();
   });
 }
 
-// ── render helpers ──
 function renderSlider(id, label, low, high, mid, val, inv, prefix) {
-  var color=mColor(val,inv), bg=sliderBg(val,inv);
-  var midHtml=mid?'<span class="hint-c">оптимум=5</span>':'<span></span>';
-  return '<div class="metric-row">'+
-    '<div class="metric-top"><span class="metric-name">'+esc(label)+'</span>'+
-    '<span class="metric-val" id="mv_'+prefix+'_'+id+'" style="color:'+color+'">'+val+'</span></div>'+
-    '<input type="range" min="1" max="10" value="'+val+'" style="background:'+bg+'" oninput="onSlider(\''+prefix+'\',\''+id+'\',this.value,'+(inv?1:0)+')">'+
-    '<div class="metric-hints"><span class="hint">'+esc(low)+'</span>'+midHtml+'<span class="hint hint-r">'+esc(high)+'</span></div>'+
-  '</div>';
+  var color=mColor(val,inv),bg=sliderBg(val,inv);
+  var midH=mid?'<span class="hint-c">оптимум=5</span>':'<span></span>';
+  return '<div class="metric-row"><div class="metric-top"><span class="metric-name">'+esc(label)+'</span><span class="metric-val" id="mv_'+prefix+'_'+id+'" style="color:'+color+'">'+val+'</span></div><input type="range" min="1" max="10" value="'+val+'" style="background:'+bg+'" oninput="onSlider(\''+prefix+'\',\''+id+'\',this.value,'+inv+')"><div class="metric-hints"><span class="hint">'+esc(low)+'</span>'+midH+'<span class="hint hint-r">'+esc(high)+'</span></div></div>';
 }
 
 function renderStratBlock() {
-  var score=stratScore(fStrat);
-  var dotsHtml='';
-  for(var i=0;i<3;i++) dotsHtml+='<div class="score-dot'+(i<score?' on':'')+'"></div>';
-  var itemsHtml='';
-  for(var i=0;i<STRAT.length;i++) {
-    var s=STRAT[i], on=fStrat[s.id];
-    itemsHtml+='<div class="strat-item" onclick="toggleStrat(\''+s.id+'\')">'+
-      '<div class="strat-check'+(on?' on':'')+'"><span class="strat-check-mark">&#10003;</span></div>'+
-      '<div class="strat-label"><strong>'+esc(s.key)+'. '+esc(s.label)+'</strong>'+esc(s.desc)+'</div>'+
-    '</div>';
+  var sc=stratScore(fStrat),color=stratColor(sc);
+  var dots='';for(var i=0;i<3;i++) dots+='<div class="strat-dot'+(i<sc?' strat-dot-on':'')+'"></div>';
+  var items='';
+  for(var i=0;i<STRAT.length;i++){
+    var s=STRAT[i],on=fStrat[s.id];
+    items+='<div class="strat-item" onclick="toggleStrat(\''+s.id+'\')"><div class="strat-check'+(on?' strat-check-on':'')+'">'+(on?'<span style="color:#fff;font-size:14px;font-weight:700">&#10003;</span>':'')+'</div><div class="strat-label"><span class="strat-label-title">'+esc(s.key)+'. '+esc(s.label)+'</span>'+esc(s.desc)+'</div></div>';
   }
-  return '<div class="strat-block">'+
-    '<div class="strat-title">Стратегичность дня</div>'+
-    '<div class="strat-subtitle">Стратегичный день = минимум 2 из 3</div>'+
-    '<div class="strat-score" style="color:'+stratColor(score)+'">'+score+'/3</div>'+
-    itemsHtml+
-    '<div class="strat-score-bar">'+dotsHtml+'</div>'+
-  '</div>';
+  return '<div class="strat-block"><div class="strat-title">Стратегичность дня</div><div class="strat-subtitle">Стратегичный день = минимум 2 из 3</div><div class="strat-score-display" style="color:'+color+'">'+sc+'/3</div>'+items+'<div class="strat-bar">'+dots+'</div></div>';
 }
 
 function renderProgressBtn(label, color, collected, required, action, loading) {
-  var ready=collected>=required;
-  var pct=Math.min(100,Math.round((collected/required)*100));
-  var bg=ready?color:"#1A1A1A";
-  var titleColor=ready?"#0F0F0F":"#E8E8E8";
-  var subColor=ready?"rgba(0,0,0,0.6)":"#555";
-  var sub=ready?"Нажми для запуска":(collected+" / "+required+" дней — ещё "+(required-collected));
-  var titleText=loading?"Анализирую...":label;
-  var onclick=(ready&&!loading)?'runAnalysis("'+action+'")':'';
-  var cursor=(ready&&!loading)?"pointer":"default";
+  var ready=collected>=required,pct=Math.min(100,Math.round((collected/required)*100));
+  var bg=ready?color:"#1A1A1A",tc=ready?"#0F0F0F":"#E8E8E8",sc=ready?"rgba(0,0,0,0.6)":"#555";
+  var sub=ready?"Нажми для запуска":(collected+" / "+required+" — ещё "+(required-collected));
+  var title=loading?"Анализирую...":label;
+  var oc=(ready&&!loading)?'runAnalysis("'+action+'")':'',cur=(ready&&!loading)?"pointer":"default";
   var fill=!ready?'<div class="prog-fill" style="width:'+pct+'%;background:'+color+'"></div>':'';
-  return '<button class="prog-btn" style="background:'+bg+';cursor:'+cursor+'" onclick="'+onclick+'">'+
-    fill+'<div class="prog-title" style="color:'+titleColor+'">'+esc(titleText)+'</div>'+
-    '<div class="prog-sub" style="color:'+subColor+'">'+esc(sub)+'</div></button>';
+  return '<button class="prog-btn" style="background:'+bg+';cursor:'+cur+'" onclick="'+oc+'">'+fill+'<div class="prog-title" style="color:'+tc+'">'+esc(title)+'</div><div class="prog-sub" style="color:'+sc+'">'+esc(sub)+'</div></button>';
 }
 
 function renderWeeklyBtn() {
   var d=daysToSunday();
   if(d===0) return '<button class="btn btn-ghost" onclick="goTo(\'weekly\')">Недельный срез</button>';
   var pct=Math.round(((7-d)/7)*100);
-  return '<div class="prog-btn" style="background:#1A1A1A;cursor:default;margin-bottom:10px">'+
-    '<div class="prog-fill" style="width:'+pct+'%;background:#888"></div>'+
-    '<div class="prog-title" style="color:#E8E8E8">Недельный срез</div>'+
-    '<div class="prog-sub" style="color:#555">Доступен в воскресенье — ещё '+d+' '+pluralDays(d)+'</div></div>';
+  return '<div class="prog-btn" style="background:#1A1A1A;cursor:default;margin-bottom:10px"><div class="prog-fill" style="width:'+pct+'%;background:#888"></div><div class="prog-title" style="color:#E8E8E8">Недельный срез</div><div class="prog-sub" style="color:#555">Доступен в воскресенье — ещё '+d+' '+pluralDays(d)+'</div></div>';
 }
 
 function renderMiniChart() {
   if(data.entries.length<2) return "";
-  var last=data.entries.slice(-7);
-  var W=340,H=60,pad=6;
-  // series: irritation, strategy_score (scaled to 1-10 range: *10/3), energy
-  var series=[
-    { key:"irritation",     color:"#EF4444", isStrat:false },
-    { key:"strategy_score", color:"#3B82F6", isStrat:true  },
-    { key:"energy",         color:"#F59E0B", isStrat:false }
-  ];
-  var svgLines="";
-  for(var s=0;s<series.length;s++) {
+  var last=data.entries.slice(-7),W=340,H=60,pad=6;
+  var series=[{key:"irritation",color:"#EF4444",strat:0},{key:"strategy_score",color:"#3B82F6",strat:1},{key:"energy",color:"#F59E0B",strat:0}];
+  var svg="";
+  for(var s=0;s<series.length;s++){
     var pts=[];
-    for(var i=0;i<last.length;i++) {
-      var v;
-      if(series[s].isStrat) v=last[i].strat?stratScore(last[i].strat)*10/3:5;
-      else v=(last[i].metrics&&last[i].metrics[series[s].key])?last[i].metrics[series[s].key]:5;
-      var x=pad+(last.length>1?(i/(last.length-1)):0)*(W-pad*2);
-      var y=H-pad-((v-1)/9)*(H-pad*2);
+    for(var i=0;i<last.length;i++){
+      var v=series[s].strat?stratScore(last[i].strat)*10/3:(last[i].metrics&&last[i].metrics[series[s].key]?last[i].metrics[series[s].key]:5);
+      var x=pad+(last.length>1?(i/(last.length-1)):0)*(W-pad*2),y=H-pad-((v-1)/9)*(H-pad*2);
       pts.push(x.toFixed(1)+","+y.toFixed(1));
     }
-    svgLines+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+series[s].color+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>';
+    svg+='<polyline points="'+pts.join(" ")+'" fill="none" stroke="'+series[s].color+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>';
   }
-  return '<div class="chart-wrap"><svg width="100%" viewBox="0 0 '+W+' '+H+'" style="display:block">'+svgLines+'</svg>'+
-    '<div style="display:flex;gap:12px;margin-top:4px">'+
-    '<span style="font-size:10px;color:#EF4444">раздражение</span>'+
-    '<span style="font-size:10px;color:#3B82F6">стратегия</span>'+
-    '<span style="font-size:10px;color:#F59E0B">энергия</span></div></div>';
+  return '<div class="chart-wrap"><svg width="100%" viewBox="0 0 '+W+' '+H+'" style="display:block">'+svg+'</svg><div style="display:flex;gap:12px;margin-top:4px"><span style="font-size:10px;color:#EF4444">раздражение</span><span style="font-size:10px;color:#3B82F6">стратегия</span><span style="font-size:10px;color:#F59E0B">энергия</span></div></div>';
 }
 
-// ── screens ──
 function renderHome() {
-  var te=todayEntry();
-  var count=data.entries.length;
-  var streak=calcStreak();
-  var weeklyCount=data.weekly?data.weekly.length:0;
-
+  var te=todayEntry(),count=data.entries.length,streak=calcStreak(),wcount=data.weekly?data.weekly.length:0;
   var todayCard="";
-  if(te) {
-    var qsKeys=[{key:"irritation",label:"Раздр.",inv:true},{key:"cognition",label:"Познание",inv:false},{key:"energy",label:"Энергия",inv:false}];
-    var qsHtml="";
-    for(var i=0;i<qsKeys.length;i++) {
-      var v=(te.metrics&&te.metrics[qsKeys[i].key])?te.metrics[qsKeys[i].key]:5;
-      qsHtml+='<div class="qs-item"><div class="qs-val" style="color:'+mColor(v,qsKeys[i].inv)+'">'+v+'</div><div class="qs-lbl">'+esc(qsKeys[i].label)+'</div></div>';
-    }
-    // strategy score
+  if(te){
+    var qsKeys=[{key:"irritation",label:"Раздр.",inv:1},{key:"cognition",label:"Познание",inv:0},{key:"energy",label:"Энергия",inv:0}];
+    var qsH="";
+    for(var i=0;i<qsKeys.length;i++){var v=(te.metrics&&te.metrics[qsKeys[i].key])?te.metrics[qsKeys[i].key]:5;qsH+='<div class="qs-item"><div class="qs-val" style="color:'+mColor(v,qsKeys[i].inv)+'">'+v+'</div><div class="qs-lbl">'+esc(qsKeys[i].label)+'</div></div>';}
     var ss=te.strat?stratScore(te.strat):0;
-    var saLabel=(te.strat&&te.strat.strategy_a)?"В":"";
-    var sbLabel=(te.strat&&te.strat.strategy_b)?"Н":"";
-    var scLabel=(te.strat&&te.strat.strategy_c)?"З":"";
-    var stratBadges=[saLabel,sbLabel,scLabel].filter(function(x){return x;}).join(" ");
-    qsHtml+='<div class="qs-item"><div class="qs-val" style="color:'+stratColor(ss)+'">'+ss+'/3</div><div class="qs-lbl">Стратегия</div></div>';
-    var tagLabels=[];
-    if(te.tags){for(var t=0;t<te.tags.length;t++){for(var k=0;k<TAGS.length;k++){if(TAGS[k].id===te.tags[t])tagLabels.push(TAGS[k].label);}}}
-    todayCard='<div class="card-green">'+
-      '<div style="font-size:12px;color:#4CAF50;font-weight:600;margin-bottom:10px">Чек-ин выполнен</div>'+
-      '<div class="qs-row">'+qsHtml+'</div>'+
-      (tagLabels.length?'<div style="margin-top:8px;font-size:11px;color:#3B82F6">'+esc(tagLabels.join(", "))+'</div>':'')+
-      (te.note?'<div style="margin-top:6px;font-size:11px;color:#555;font-style:italic">'+esc(te.note)+'</div>':'')+
-      renderMiniChart()+'</div>';
+    qsH+='<div class="qs-item"><div class="qs-val" style="color:'+stratColor(ss)+'">'+ss+'/3</div><div class="qs-lbl">Стратегия</div></div>';
+    var tl=[];if(te.tags){for(var t=0;t<te.tags.length;t++){for(var k=0;k<TAGS.length;k++){if(TAGS[k].id===te.tags[t])tl.push(TAGS[k].label);}}}
+    todayCard='<div class="card-green"><div style="font-size:12px;color:#4CAF50;font-weight:600;margin-bottom:10px">Чек-ин выполнен</div><div class="qs-row">'+qsH+'</div>'+(tl.length?'<div style="margin-top:8px;font-size:11px;color:#3B82F6">'+esc(tl.join(", "))+'</div>':'')+(te.note?'<div style="margin-top:6px;font-size:11px;color:#555;font-style:italic">'+esc(te.note)+'</div>':'')+renderMiniChart()+'</div>';
   } else {
     todayCard='<div class="card"><div style="color:#555;font-size:13px">Сегодня чек-ин не заполнен</div></div>';
   }
-
-  var modelHtml="";
-  if(userModel.findings.length||userModel.hypotheses.length) {
-    modelHtml='<div class="card-amber">'+
-      '<div style="font-size:11px;color:#F59E0B;font-weight:600;margin-bottom:8px">МОДЕЛЬ #'+userModel.analysisCount+'</div>';
-    for(var i=0;i<Math.min(2,userModel.findings.length);i++) {
-      var f=userModel.findings[i];
-      modelHtml+='<div style="font-size:12px;color:#C8C8C8;margin-bottom:4px">'+
-        '<span style="color:#3B82F6">'+f.confidence+'%</span> '+esc(f.text)+'</div>';
-    }
-    if(userModel.hypotheses.length) modelHtml+='<div style="font-size:11px;color:#555;margin-top:6px">'+userModel.hypotheses.length+' гипотез в проверке</div>';
-    modelHtml+='</div>';
+  var modelH="";
+  if(userModel.findings.length||userModel.hypotheses.length){
+    modelH='<div class="card-amber"><div style="font-size:11px;color:#F59E0B;font-weight:600;margin-bottom:8px">МОДЕЛЬ #'+userModel.analysisCount+'</div>';
+    for(var i=0;i<Math.min(2,userModel.findings.length);i++) modelH+='<div style="font-size:12px;color:#C8C8C8;margin-bottom:4px"><span style="color:#3B82F6">'+userModel.findings[i].confidence+'%</span> '+esc(userModel.findings[i].text)+'</div>';
+    if(userModel.hypotheses.length) modelH+='<div style="font-size:11px;color:#555;margin-top:6px">'+userModel.hypotheses.length+' гипотез в проверке</div>';
+    modelH+='</div>';
   }
-
-  var wLoading=loadingType==="weekly", pLoading=loadingType==="patterns";
-  var lastDate=count>0?data.entries[data.entries.length-1].date:"—";
-  var infoLine=count>0?(count+" дн / последний: "+lastDate):"Данных пока нет";
+  var wL=loadingType==="weekly",pL=loadingType==="patterns";
+  var lastDate=count>0?data.entries[count-1].date:"—";
   var hasKey=!!getApiKey();
-
-  el("app").innerHTML='<div class="eyebrow">Трекер паттернов</div>'+
-    '<h1>'+formatDate()+'</h1>'+
-    todayCard+modelHtml+
+  el("app").innerHTML='<div class="eyebrow">Паттерны · v5.1docs</div><h1>'+formatDate()+'</h1>'+todayCard+modelH+
     '<button class="'+(te?"btn btn-ghost":"btn btn-blue")+'" onclick="goTo(\'checkin\')">'+(te?"Изменить чек-ин":"Вечерний чек-ин")+'</button>'+
     renderWeeklyBtn()+
     '<div style="height:4px"></div>'+
-    '<div class="stats">'+
-      '<div class="stat-box"><div class="stat-num">'+count+'</div><div class="stat-lbl">Дней</div></div>'+
-      '<div class="stat-box"><div class="stat-num">'+weeklyCount+'</div><div class="stat-lbl">Недель</div></div>'+
-      '<div class="stat-box"><div class="stat-num">'+streak+'</div><div class="stat-lbl">Стрик</div></div>'+
-    '</div>'+
+    '<div class="stats"><div class="stat-box"><div class="stat-num">'+count+'</div><div class="stat-lbl">Дней</div></div><div class="stat-box"><div class="stat-num">'+wcount+'</div><div class="stat-lbl">Недель</div></div><div class="stat-box"><div class="stat-num">'+calcStreak()+'</div><div class="stat-lbl">Стрик</div></div></div>'+
     '<div class="section-label">Анализ</div>'+
     (!hasKey?'<div style="font-size:12px;color:#F59E0B;margin-bottom:10px">API-ключ не задан — <span style="cursor:pointer;text-decoration:underline" onclick="goTo(\'settings\')">добавить</span></div>':'')+
-    renderProgressBtn("Недельный анализ","#3B82F6",count,7,"weekly",wLoading)+
-    renderProgressBtn("Паттерны","#F59E0B",count,30,"patterns",pLoading)+
+    renderProgressBtn("Недельный анализ","#3B82F6",count,7,"weekly",wL)+
+    renderProgressBtn("Паттерны","#F59E0B",count,30,"patterns",pL)+
     '<div style="height:20px"></div>'+
     '<div class="section-label">Данные</div>'+
-    '<div class="data-row">'+
-      '<button class="data-btn" onclick="exportData()">Экспорт JSON</button>'+
-      '<button class="data-btn" onclick="importData()">Импорт JSON</button>'+
-    '</div>'+
+    '<div class="data-row"><button class="data-btn" onclick="goTo(\'export\')">Экспорт JSON</button><button class="data-btn" onclick="goTo(\'import\')">Импорт JSON</button></div>'+
     '<div class="data-row"><button class="data-btn" onclick="goTo(\'settings\')">Настройки / API-ключ</button></div>'+
-    '<div class="info-line">'+esc(infoLine)+'</div>';
+    '<div class="info-line">'+(count>0?(count+" дн / последний: "+lastDate):"Данных пока нет")+'</div>';
 }
 
 function renderCheckin() {
   var te=todayEntry();
-  for(var i=0;i<DAILY.length;i++) {
-    var m=DAILY[i];
-    if(fMetrics[m.id]===undefined) fMetrics[m.id]=(te&&te.metrics&&te.metrics[m.id])?te.metrics[m.id]:5;
-  }
+  for(var i=0;i<DAILY.length;i++){var m=DAILY[i];if(fMetrics[m.id]===undefined)fMetrics[m.id]=(te&&te.metrics&&te.metrics[m.id])?te.metrics[m.id]:5;}
   if(!fTags.length&&te&&te.tags) fTags=te.tags.slice();
   if(!fNote&&te&&te.note) fNote=te.note;
-  if(te&&te.strat) { fStrat.strategy_a=te.strat.strategy_a||false; fStrat.strategy_b=te.strat.strategy_b||false; fStrat.strategy_c=te.strat.strategy_c||false; }
-
-  var slidersHtml="";
-  for(var i=0;i<DAILY.length;i++) {
-    var m=DAILY[i];
-    slidersHtml+=renderSlider(m.id,m.label,m.low,m.high,m.mid,fMetrics[m.id],m.inv,"ci");
-  }
-  var tagsHtml="";
-  for(var t=0;t<TAGS.length;t++) {
-    var active=false;
-    for(var k=0;k<fTags.length;k++){if(fTags[k]===TAGS[t].id){active=true;break;}}
-    tagsHtml+='<button class="tag'+(active?' tag-active':'')+'" onclick="toggleTag(\''+TAGS[t].id+'\')">'+esc(TAGS[t].label)+'</button>';
-  }
+  if(te&&te.strat){fStrat.strategy_a=te.strat.strategy_a||false;fStrat.strategy_b=te.strat.strategy_b||false;fStrat.strategy_c=te.strat.strategy_c||false;}
+  var sliders="";for(var i=0;i<DAILY.length;i++){var m=DAILY[i];sliders+=renderSlider(m.id,m.label,m.low,m.high,m.mid,fMetrics[m.id],m.inv,"ci");}
+  var tagsH="";for(var t=0;t<TAGS.length;t++){var active=false;for(var k=0;k<fTags.length;k++){if(fTags[k]===TAGS[t].id){active=true;break;}}tagsH+='<button class="tag'+(active?' tag-active':'')+'" onclick="toggleTag(\''+TAGS[t].id+'\')">'+esc(TAGS[t].label)+'</button>';}
   var canSave=fTags.length>0;
-  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button>'+
-    '<span class="screen-title">Чек-ин '+todayStr()+'</span></div>'+
+  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Чек-ин '+todayStr()+'</span></div>'+
     '<div id="strat-wrap">'+renderStratBlock()+'</div>'+
-    slidersHtml+
-    '<div style="margin-top:4px"><div class="section-label">Тег дня (до двух)</div>'+
-    '<div class="tags" id="tags-wrap">'+tagsHtml+'</div></div>'+
-    '<div style="margin-top:20px"><div class="section-label">Что произошло?</div>'+
-    '<textarea id="note-field" rows="2" placeholder="Одно предложение о главном событии дня...">'+esc(fNote)+'</textarea></div>'+
+    sliders+
+    '<div style="margin-top:4px"><div class="section-label">Тег дня (до двух)</div><div class="tags" id="tags-wrap">'+tagsH+'</div></div>'+
+    '<div style="margin-top:20px"><div class="section-label">Что произошло?</div><textarea id="note-field" rows="2" placeholder="Одно предложение о главном событии дня...">'+esc(fNote)+'</textarea></div>'+
     '<button id="save-btn" class="btn '+(canSave?"btn-blue":"btn-dim")+'" style="margin-top:24px" onclick="saveCheckin()">Сохранить</button>';
 }
 
 function renderWeekly() {
   var last=(data.weekly&&data.weekly.length>0)?data.weekly[data.weekly.length-1]:null;
-  for(var i=0;i<WEEKLY.length;i++) {
-    var m=WEEKLY[i];
-    if(fMetrics[m.id]===undefined) fMetrics[m.id]=(last&&last[m.id])?last[m.id]:5;
-  }
-  var slidersHtml="";
-  for(var i=0;i<WEEKLY.length;i++) {
-    var m=WEEKLY[i];
-    slidersHtml+=renderSlider(m.id,m.label,m.low,m.high,false,fMetrics[m.id],false,"wk");
-  }
-  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button>'+
-    '<span class="screen-title">Недельный срез</span></div>'+
-    slidersHtml+
+  for(var i=0;i<WEEKLY.length;i++){var m=WEEKLY[i];if(fMetrics[m.id]===undefined)fMetrics[m.id]=(last&&last[m.id])?last[m.id]:5;}
+  var sliders="";for(var i=0;i<WEEKLY.length;i++){var m=WEEKLY[i];sliders+=renderSlider(m.id,m.label,m.low,m.high,0,fMetrics[m.id],0,"wk");}
+  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Недельный срез</span></div>'+
+    sliders+
     '<div class="section-label" style="margin-top:8px">Замеры тела</div>'+
-    '<div class="body-row">'+
-      '<div class="body-wrap"><div class="body-lbl">Вес (кг)</div><input type="number" id="inp-w" value="'+esc(fWeight)+'" step="0.1" placeholder="—"></div>'+
-      '<div class="body-wrap"><div class="body-lbl">Талия (см)</div><input type="number" id="inp-wa" value="'+esc(fWaist)+'" placeholder="—"></div>'+
-    '</div>'+
+    '<div class="body-row"><div class="body-wrap"><div class="body-lbl">Вес (кг)</div><input type="number" id="inp-w" value="'+esc(fWeight)+'" step="0.1" placeholder="—"></div><div class="body-wrap"><div class="body-lbl">Талия (см)</div><input type="number" id="inp-wa" value="'+esc(fWaist)+'" placeholder="—"></div></div>'+
     '<button class="btn btn-blue" style="margin-top:28px" onclick="saveWeekly()">Сохранить неделю</button>';
 }
 
 function renderLoading() {
-  var label=loadingType==="weekly"?"Недельный анализ":"Паттерны";
-  el("app").innerHTML='<div class="loading-screen">'+
-    '<div style="font-size:13px;color:#555">'+esc(label)+'</div>'+
-    '<div style="font-size:15px;font-weight:600">Анализирую данные...</div>'+
-    '<div class="spinner">&#9675;</div></div>';
+  el("app").innerHTML='<div class="loading-screen"><div style="font-size:13px;color:#555">'+(loadingType==="weekly"?"Недельный анализ":"Паттерны")+'</div><div style="font-size:15px;font-weight:600">Анализирую данные...</div><div class="spinner">&#9675;</div></div>';
 }
 
 function renderAnalysis() {
-  var feedbackHtml="";
-  if(pendingFeedback.length) {
-    feedbackHtml='<div class="section-label" style="margin-top:24px">Оцени выводы</div>';
-    for(var i=0;i<pendingFeedback.length;i++) {
+  var fbH="";
+  if(pendingFeedback.length){
+    fbH='<div class="section-label" style="margin-top:24px">Оцени выводы</div>';
+    for(var i=0;i<pendingFeedback.length;i++){
       var pf=pendingFeedback[i];
-      feedbackHtml+='<div style="margin-bottom:12px">'+
-        '<div style="font-size:12px;color:#888;margin-bottom:6px">'+esc(pf.text.slice(0,80))+(pf.text.length>80?"...":"")+'</div>'+
-        '<div class="feedback-row">'+
-          '<button class="btn-sm" style="background:'+(pf.verdict==="yes"?"#3B82F6":"#1A1A1A")+';color:'+(pf.verdict==="yes"?"#fff":"#888")+'" onclick="setFeedback('+i+',\'yes\')">Да</button>'+
-          '<button class="btn-sm" style="background:'+(pf.verdict==="partial"?"#F59E0B":"#1A1A1A")+';color:'+(pf.verdict==="partial"?"#0F0F0F":"#888")+'" onclick="setFeedback('+i+',\'partial\')">Частично</button>'+
-          '<button class="btn-sm" style="background:'+(pf.verdict==="no"?"#EF4444":"#1A1A1A")+';color:'+(pf.verdict==="no"?"#fff":"#888")+'" onclick="setFeedback('+i+',\'no\')">Нет</button>'+
-        '</div></div>';
+      fbH+='<div style="margin-bottom:12px"><div style="font-size:12px;color:#888;margin-bottom:6px">'+esc(pf.text.slice(0,80))+(pf.text.length>80?"...":"")+'</div><div class="feedback-row"><button class="btn-sm" style="background:'+(pf.verdict==="yes"?"#3B82F6":"#1A1A1A")+';color:'+(pf.verdict==="yes"?"#fff":"#888")+'" onclick="setFeedback('+i+',\'yes\')">Да</button><button class="btn-sm" style="background:'+(pf.verdict==="partial"?"#F59E0B":"#1A1A1A")+';color:'+(pf.verdict==="partial"?"#0F0F0F":"#888")+'" onclick="setFeedback('+i+',\'partial\')">Частично</button><button class="btn-sm" style="background:'+(pf.verdict==="no"?"#EF4444":"#1A1A1A")+';color:'+(pf.verdict==="no"?"#fff":"#888")+'" onclick="setFeedback('+i+',\'no\')">Нет</button></div></div>';
     }
-    var allAnswered=true;
-    for(var i=0;i<pendingFeedback.length;i++){if(!pendingFeedback[i].verdict){allAnswered=false;break;}}
-    if(allAnswered) feedbackHtml+='<button class="btn btn-blue" onclick="applyFeedback()">Применить оценки к модели</button>';
+    var allOk=true;for(var i=0;i<pendingFeedback.length;i++){if(!pendingFeedback[i].verdict){allOk=false;break;}}
+    if(allOk) fbH+='<button class="btn btn-blue" onclick="applyFeedback()">Применить оценки к модели</button>';
   }
-  el("app").innerHTML='<div class="row-header">'+
-    '<button class="btn-back" onclick="goTo(\'home\')">&#8592;</button>'+
-    '<span class="screen-title">Анализ</span></div>'+
-    '<div class="analysis-box">'+esc(analysisText)+'</div>'+
-    feedbackHtml;
+  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Анализ</span></div><div class="analysis-box">'+esc(analysisText)+'</div>'+fbH;
 }
 
 function renderSettings() {
-  var key=getApiKey();
-  var masked=key?key.slice(0,10)+"...":"";
-  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button>'+
-    '<span class="screen-title">Настройки</span></div>'+
+  var key=getApiKey(),masked=key?key.slice(0,10)+"...":"";
+  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Настройки · v5.1docs</span></div>'+
     '<div class="section-label">Anthropic API-ключ</div>'+
     '<div style="font-size:12px;color:#555;margin-bottom:10px">Хранится локально. Передаётся только на api.anthropic.com</div>'+
     '<input type="password" id="key-input" placeholder="sk-ant-..." value="'+esc(key)+'">'+
@@ -787,7 +506,24 @@ function renderSettings() {
     '<button class="btn btn-ghost" style="color:#EF4444;border-color:#3A1A1A;margin-top:4px" onclick="resetAll()">Удалить все данные</button>';
 }
 
-// ── navigation ──
+function renderExport() {
+  var payload={data:data,userModel:userModel};
+  var json=JSON.stringify(payload);
+  var kb=Math.round(json.length/1024);
+  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Экспорт данных</span></div>'+
+    '<div style="font-size:13px;color:#888;margin-bottom:12px">Нажми "Выделить всё", затем скопируй и сохрани текст в заметки.</div>'+
+    '<textarea class="export-area" id="export-area" rows="10" readonly>'+esc(json)+'</textarea>'+
+    '<button class="btn btn-blue" style="margin-top:12px" onclick="selectAll()">Выделить всё</button>'+
+    '<div style="font-size:11px;color:#444;margin-top:8px;text-align:center">'+data.entries.length+' дней · '+kb+' КБ</div>';
+}
+
+function renderImport() {
+  el("app").innerHTML='<div class="row-header"><button class="btn-back" onclick="goTo(\'home\')">&#8592;</button><span class="screen-title">Импорт данных</span></div>'+
+    '<div style="font-size:13px;color:#888;margin-bottom:12px">Вставь сюда JSON из ранее сохранённого экспорта.</div>'+
+    '<textarea class="import-area" id="import-area" rows="10" placeholder="Вставь JSON сюда..."></textarea>'+
+    '<button class="btn btn-blue" style="margin-top:12px" onclick="doImport()">Импортировать</button>';
+}
+
 function goTo(s) {
   if(s==="home"){fMetrics={};fStrat={strategy_a:false,strategy_b:false,strategy_c:false};fTags=[];fNote="";fWeight="";fWaist="";}
   screen=s; render();
@@ -799,139 +535,105 @@ function render() {
   else if(screen==="loading") renderLoading();
   else if(screen==="analysis") renderAnalysis();
   else if(screen==="settings") renderSettings();
+  else if(screen==="export") renderExport();
+  else if(screen==="import") renderImport();
 }
 
-// ── interactions ──
 function onSlider(prefix, id, val, inv) {
-  val=Number(val); fMetrics[id]=val;
+  val=Number(val);fMetrics[id]=val;
   var vEl=el("mv_"+prefix+"_"+id);
   if(vEl){vEl.textContent=val;vEl.style.color=mColor(val,inv===1);}
   event.target.style.background=sliderBg(val,inv===1);
 }
 function toggleStrat(id) {
   fStrat[id]=!fStrat[id];
-  var wrap=el("strat-wrap");
-  if(wrap) wrap.innerHTML=renderStratBlock();
+  var w=el("strat-wrap");if(w) w.innerHTML=renderStratBlock();
 }
 function toggleTag(id) {
-  var idx=-1;
-  for(var i=0;i<fTags.length;i++){if(fTags[i]===id){idx=i;break;}}
-  if(idx>=0) fTags.splice(idx,1);
-  else if(fTags.length<2) fTags.push(id);
-  var tagsHtml="";
-  for(var t=0;t<TAGS.length;t++) {
-    var active=false;
-    for(var k=0;k<fTags.length;k++){if(fTags[k]===TAGS[t].id){active=true;break;}}
-    tagsHtml+='<button class="tag'+(active?' tag-active':'')+'" onclick="toggleTag(\''+TAGS[t].id+'\')">'+esc(TAGS[t].label)+'</button>';
-  }
-  var tw=el("tags-wrap"); if(tw) tw.innerHTML=tagsHtml;
-  var sb=el("save-btn"); if(sb) sb.className="btn "+(fTags.length>0?"btn-blue":"btn-dim");
+  var idx=-1;for(var i=0;i<fTags.length;i++){if(fTags[i]===id){idx=i;break;}}
+  if(idx>=0) fTags.splice(idx,1); else if(fTags.length<2) fTags.push(id);
+  var tagsH="";for(var t=0;t<TAGS.length;t++){var active=false;for(var k=0;k<fTags.length;k++){if(fTags[k]===TAGS[t].id){active=true;break;}}tagsH+='<button class="tag'+(active?' tag-active':'')+'" onclick="toggleTag(\''+TAGS[t].id+'\')">'+esc(TAGS[t].label)+'</button>';}
+  var tw=el("tags-wrap");if(tw) tw.innerHTML=tagsH;
+  var sb=el("save-btn");if(sb) sb.className="btn "+(fTags.length>0?"btn-blue":"btn-dim");
 }
 function saveCheckin() {
   if(!fTags.length) return;
-  var noteEl=el("note-field");
-  var entry={ date:todayStr(), metrics:{}, strat:{ strategy_a:fStrat.strategy_a, strategy_b:fStrat.strategy_b, strategy_c:fStrat.strategy_c }, tags:fTags.slice(), note:noteEl?noteEl.value.trim():"" };
+  var note=el("note-field")?el("note-field").value.trim():"";
+  var entry={date:todayStr(),metrics:{},strat:{strategy_a:fStrat.strategy_a,strategy_b:fStrat.strategy_b,strategy_c:fStrat.strategy_c},tags:fTags.slice(),note:note};
   for(var k in fMetrics) entry.metrics[k]=fMetrics[k];
-  var idx=-1;
-  for(var i=0;i<data.entries.length;i++){if(data.entries[i].date===entry.date){idx=i;break;}}
+  var idx=-1;for(var i=0;i<data.entries.length;i++){if(data.entries[i].date===entry.date){idx=i;break;}}
   if(idx>=0) data.entries[idx]=entry; else data.entries.push(entry);
   data.entries.sort(function(a,b){return a.date<b.date?-1:1;});
-  saveData(); goTo("home");
+  saveData();goTo("home");
 }
 function saveWeekly() {
-  var w=el("inp-w")?el("inp-w").value:"", wa=el("inp-wa")?el("inp-wa").value:"";
-  var e={date:todayStr(),weight:w,waist:wa};
-  for(var k in fMetrics) e[k]=fMetrics[k];
+  var w=el("inp-w")?el("inp-w").value:"",wa=el("inp-wa")?el("inp-wa").value:"";
+  var e={date:todayStr(),weight:w,waist:wa};for(var k in fMetrics) e[k]=fMetrics[k];
   if(!data.weekly) data.weekly=[];
-  var idx=-1;
-  for(var i=0;i<data.weekly.length;i++){if(data.weekly[i].date===e.date){idx=i;break;}}
+  var idx=-1;for(var i=0;i<data.weekly.length;i++){if(data.weekly[i].date===e.date){idx=i;break;}}
   if(idx>=0) data.weekly[idx]=e; else data.weekly.push(e);
-  saveData(); goTo("home");
+  saveData();goTo("home");
 }
 function saveKey() {
   var k=el("key-input");
-  if(k&&k.value.trim()){setApiKey(k.value.trim());alert("Ключ сохранён.");goTo("home");}
+  if(k&&k.value.trim()){saveApiKey(k.value.trim());alert("Ключ сохранён.");goTo("home");}
 }
 function resetModel() {
-  if(confirm("Сбросить модель? История данных останется.")) {
-    userModel={findings:[],hypotheses:[],lastAnalysis:null,analysisCount:0};
-    saveModel(); goTo("home");
-  }
+  if(confirm("Сбросить модель? История данных останется.")){userModel={findings:[],hypotheses:[],lastAnalysis:null,analysisCount:0};saveModel();goTo("home");}
 }
 function resetAll() {
-  if(confirm("Удалить ВСЕ данные? Необратимо.")) {
-    localStorage.removeItem(SK);localStorage.removeItem(SK_MODEL);localStorage.removeItem("pt_apikey");
-    data={entries:[],weekly:[]};userModel={findings:[],hypotheses:[],lastAnalysis:null,analysisCount:0};
-    goTo("home");
-  }
+  if(confirm("Удалить ВСЕ данные? Необратимо.")){localStorage.removeItem(SK);localStorage.removeItem(SK_MODEL);localStorage.removeItem("pt_apikey");data={entries:[],weekly:[]};userModel={findings:[],hypotheses:[],lastAnalysis:null,analysisCount:0};goTo("home");}
 }
 function setFeedback(idx, verdict) { pendingFeedback[idx].verdict=verdict; renderAnalysis(); }
 function applyFeedback() {
-  for(var i=0;i<pendingFeedback.length;i++) {
-    var pf=pendingFeedback[i];
-    var delta=pf.verdict==="yes"?15:pf.verdict==="partial"?0:-20;
-    function adjustList(list) {
-      for(var j=0;j<list.length;j++) {
-        if(list[j].text.slice(0,40)===pf.text.slice(0,40)) {
-          list[j].confidence=Math.max(1,Math.min(99,list[j].confidence+delta));
-          if(list[j].confidence<25) list.splice(j,1);
-          break;
-        }
-      }
-    }
-    adjustList(userModel.findings);
-    adjustList(userModel.hypotheses);
+  for(var i=0;i<pendingFeedback.length;i++){
+    var pf=pendingFeedback[i],delta=pf.verdict==="yes"?15:pf.verdict==="partial"?0:-20;
+    function adj(list){for(var j=0;j<list.length;j++){if(list[j].text.slice(0,40)===pf.text.slice(0,40)){list[j].confidence=Math.max(1,Math.min(99,list[j].confidence+delta));if(list[j].confidence<25)list.splice(j,1);break;}}}
+    adj(userModel.findings);adj(userModel.hypotheses);
   }
-  saveModel(); pendingFeedback=[]; renderAnalysis();
+  saveModel();pendingFeedback=[];renderAnalysis();
 }
-function exportData() {
-  var payload={data:data,userModel:userModel};
-  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement("a");
-  a.href=url;a.download="tracker_"+todayStr()+".json";
-  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+function selectAll() {
+  var ta=el("export-area");
+  if(!ta) return;
+  ta.focus();
+  ta.select();
+  try {
+    var r=document.createRange();r.selectNodeContents(ta);
+    var s=window.getSelection();s.removeAllRanges();s.addRange(r);
+  } catch(e) {}
 }
-function importData() {
-  var input=document.createElement("input");
-  input.type="file";input.accept=".json";
-  input.onchange=function(e) {
-    var file=e.target.files[0]; if(!file) return;
-    var reader=new FileReader();
-    reader.onload=function(ev) {
-      try {
-        var parsed=JSON.parse(ev.target.result);
-        if(parsed.data&&parsed.data.entries) {
-          var existing=[];
-          for(var i=0;i<data.entries.length;i++) {
-            var found=false;
-            for(var j=0;j<parsed.data.entries.length;j++){if(data.entries[i].date===parsed.data.entries[j].date){found=true;break;}}
-            if(!found) existing.push(data.entries[i]);
-          }
-          data.entries=existing.concat(parsed.data.entries);
-          data.entries.sort(function(a,b){return a.date<b.date?-1:1;});
-          if(parsed.data.weekly) data.weekly=parsed.data.weekly;
-          if(parsed.userModel) userModel=parsed.userModel;
-        } else if(parsed.entries) {
-          data.entries=parsed.entries;
-          if(parsed.weekly) data.weekly=parsed.weekly;
-        } else { alert("Неверный формат."); return; }
-        saveData();saveModel();goTo("home");
-        alert("Импорт завершён.");
-      } catch(err){alert("Ошибка файла.");}
-    };
-    reader.readAsText(file);
-  };
-  document.body.appendChild(input);input.click();document.body.removeChild(input);
+function doImport() {
+  var ta=el("import-area");
+  if(!ta||!ta.value.trim()){alert("Поле пустое.");return;}
+  try {
+    var parsed=JSON.parse(ta.value.trim());
+    if(parsed.data&&parsed.data.entries){
+      var existing=[];
+      for(var i=0;i<data.entries.length;i++){var found=false;for(var j=0;j<parsed.data.entries.length;j++){if(data.entries[i].date===parsed.data.entries[j].date){found=true;break;}}if(!found)existing.push(data.entries[i]);}
+      data.entries=existing.concat(parsed.data.entries);
+      data.entries.sort(function(a,b){return a.date<b.date?-1:1;});
+      if(parsed.data.weekly) data.weekly=parsed.data.weekly;
+      if(parsed.userModel) userModel=parsed.userModel;
+    } else if(parsed.entries){
+      data.entries=parsed.entries;
+      if(parsed.weekly) data.weekly=parsed.weekly;
+    } else {alert("Неверный формат JSON.");return;}
+    saveData();saveModel();
+    alert("Импортировано: "+data.entries.length+" дней.");
+    goTo("home");
+  } catch(err){alert("Ошибка JSON: "+err.message);}
 }
 
 window.goTo=goTo;window.onSlider=onSlider;window.toggleStrat=toggleStrat;window.toggleTag=toggleTag;
 window.saveCheckin=saveCheckin;window.saveWeekly=saveWeekly;window.saveKey=saveKey;
 window.resetModel=resetModel;window.resetAll=resetAll;window.setFeedback=setFeedback;
-window.applyFeedback=applyFeedback;window.exportData=exportData;window.importData=importData;
-window.runAnalysis=runAnalysis;
+window.applyFeedback=applyFeedback;window.runAnalysis=runAnalysis;
+window.selectAll=selectAll;window.doImport=doImport;
 
 data=loadData();userModel=loadModel();render();
+
+
 </script>
 </body>
 </html>
